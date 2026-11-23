@@ -133,6 +133,14 @@
   .leg-cat .cat-patch { width:14px; height:10px; border-radius:2px; flex:none; }
   .leg-cat.selected { outline:2px solid #222; outline-offset:1px; }
   .leg-cat:hover .cat-patch { filter:brightness(0.92); }
+  .leg-cat.static { cursor:help; }
+  .leg-cat svg { flex:none; background:#9a9a9a; border-radius:2px; }
+  .leg-note { font-size:10.5px; color:#666; margin:1px 0 0 2px; }
+  .chk-note { color:#777; font-size:11px; }
+  /* an option that only applies while its parent layer is shown (directed traffic
+     arrows under the LTS network): indented, and greyed out while the parent is off */
+  #panel .checks label.sub { margin:-1px 0 4px 20px; }
+  #panel .checks label.sub.off { color:#aaa; cursor:default; }
   .leg-item:not(.static):hover .patch { filter:brightness(0.92); }
   .histo-bars { display:flex; align-items:flex-end; gap:2px; height:58px;
                 margin-top:14px; }
@@ -231,7 +239,15 @@
             border-radius:3px; padding:1px 5px; font-size:10.5px; color:#222;
             white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.3);
             pointer-events:none; }
-  .rkey { display:flex; gap:14px; font-size:10.5px; color:#555; margin-top:4px; }
+  /* Round 2C: how each route keeps to one-way streets */
+  .dir-x { margin-left:15px; font-size:10px; font-weight:400; line-height:1.3; }
+  .dir-x .dir-ok { color:#1a7a3a; }
+  .dir-x .dir-cf { color:#333; }
+  .dir-x .dir-bad { color:#b2182b; font-weight:600; }
+  .news-t td, .news-t th { text-align:right; padding:2px 5px; font-size:11px; }
+  .news-t td.l, .news-t th.l { text-align:left; }
+  .news-t tr.cur td { background:#fff7cc; font-weight:600; }
+  .rkey { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:10.5px; color:#555; margin-top:4px; }
   .rkey span { display:inline-flex; align-items:center; gap:4px; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:50%;
          margin-right:4px; vertical-align:-1px; }
@@ -502,6 +518,7 @@
 
     <div class="checks">
       <label><input type="checkbox" id="ltsChk"> Level of Traffic Stress (LTS) network</label>
+      <label id="onewayChkRow" class="sub" title="Arrows along each one-way street, pointing the way it may be ridden. Shown with the LTS network, when zoomed in to street level, so they do not crowd the city-wide view."><input type="checkbox" id="onewayChk"> Show directed traffic arrows <span class="chk-note">(zoom in)</span></label>
       <label><input type="checkbox" id="gridChk" checked> Grid access choropleth</label>
       <label id="dismountChkRow" style="display:none"><input type="checkbox" id="dismountChk"> Dismount priority links</label>
       <label><input type="checkbox" id="destChk"> Show indicator destinations</label>
@@ -521,6 +538,7 @@
       <span class="leg-title">Level of Traffic Stress (LTS)</span>
       <div id="ltsLegend" class="leg-row"></div>
       <div id="ltsCatLegend" class="leg-col"></div>
+      <div id="onewayLegend" class="leg-col" style="display:none"></div>
     </div>
 
     <div class="leg">
@@ -540,6 +558,7 @@
       <button class="small icon-btn" id="shareBtn" title="Copy share link"
               aria-label="Copy share link">&#128279;</button>
       <button class="small" id="tourBtn">Tour</button>
+      <button class="small" id="newsBtn" title="Round 2C: routes now respect one-way streets">What's new</button>
       <button class="small" id="assessBtn" style="display:none">Validation activity</button>
       <span id="assessStatus"></span>
       <button class="small" id="reportBtn" style="display:none">View validation report</button>
@@ -800,7 +819,7 @@ const DMGAP = 'dmgap_';
 const THRESHOLDS = {
   iso: 'Access within distance/time',
   avg: 'Average distance to nearest',
-  dmgap: 'Dismount dependence (with vs without)',
+  dmgap: 'Dismount dependence (without vs with)',
 };
 // dismount-dependence classes: % of a cell's sample points whose access exists only
 // because the rider may get off and walk.  Bounds match GAP_CLASSES in
@@ -1012,6 +1031,88 @@ const IS_DISMOUNT = ['==', ['get', 'foot_dismount'], true];
 const IS_EXCLUDED = ['!=', ['get', 'bike_permitted'], true];
 const DIM_COLOR = '#999999';
 
+// ---- one-way streets (Round 2C: routing is directed) ----
+// Each lts tile feature carries `ow`: 1 = one-way for a person riding, 2 = one-way for
+// motor traffic only (cycling permitted both ways, e.g. a contraflow lane), 0 = two-way.
+// One-way links are digitised in their legal direction by _export_validation_tiles.py,
+// so an arrow placed along the line points the way the link may be ridden.  Arrows are
+// opt-in (onewayChk) and drawn only from street zoom, so the city-wide map is unchanged.
+const ONEWAY_MINZOOM = 14;
+const ONEWAY_BASE = ['in', ['get', 'ow'], ['literal', [1, 2]]];
+let onewayFromLink = false;  // a share link set the layer checkboxes
+const ONEWAY_PREF = 'cyclingValidationOneway';
+function onewayPref() {
+  try { return localStorage.getItem(ONEWAY_PREF) === '1'; } catch { return false; }
+}
+function saveOnewayPref(on) {
+  try { localStorage.setItem(ONEWAY_PREF, on ? '1' : '0'); } catch { /* private mode */ }
+}
+// arrows follow the LTS legend isolation: only the isolated class's one-way links
+function onewayFilter(isolate) {
+  if (isolate === null || isolate === undefined) return ONEWAY_BASE;
+  if (typeof isolate !== 'number') return ['==', ['get', 'ow'], -1];  // footways: none
+  return ['all', ONEWAY_BASE, ['==', ['get', 'lvl_traf_stress'], isolate]];
+}
+// chevron images, drawn on a canvas so no sprite sheet is needed.  Pointing east (+x),
+// which symbol-placement: line turns to follow the line's digitised direction.
+// 'oneway-arrow': dark chevron with a white casing, readable on satellite and grey
+// basemaps alike; 'oneway-both': a lighter two-headed mark for motor-only one-way.
+// 'route-arrow' (the validation activity's direction of travel) inverts the casing --
+// white on a dark edge -- so it reads apart from the network's one-way arrows.
+function onewayImage(kind) {
+  const r = 2, w = 22 * r, h = 14 * r;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const chevron = (x0, dir) => {
+    g.beginPath();
+    g.moveTo(x0 - dir * 4 * r, 3 * r);
+    g.lineTo(x0 + dir * 1 * r, 7 * r);
+    g.lineTo(x0 - dir * 4 * r, 11 * r);
+  };
+  const marks = kind === 'both' ? [[17 * r, 1], [5 * r, -1]] : [[13 * r, 1]];
+  const strokes = kind === 'route'
+    ? [[5.5 * r, 'rgba(0,0,0,0.85)'], [2.4 * r, '#fff']]
+    : [[5 * r, 'rgba(255,255,255,0.95)'], [2.2 * r, kind === 'both' ? '#555' : '#111']];
+  for (const [width, colour] of strokes) {
+    g.lineWidth = width; g.strokeStyle = colour;
+    for (const [x0, dir] of marks) { chevron(x0, dir); g.stroke(); }
+  }
+  return { width: w, height: h, data: g.getImageData(0, 0, w, h).data };
+}
+const ONEWAY_IMAGES = { 'oneway-arrow': 'oneway', 'oneway-both': 'both',
+                        'route-arrow': 'route' };
+function addOnewayImages() {
+  for (const [id, kind] of Object.entries(ONEWAY_IMAGES))
+    if (!map.hasImage(id)) map.addImage(id, onewayImage(kind), { pixelRatio: 2 });
+}
+// the network scenario the map is showing, for wording that depends on whether the
+// route may be walked: null in dismount-dependence mode, which shows two at once
+function mapNetwork() {
+  return $('threshold').value === 'dmgap' ? null : $('network').value;
+}
+// networks that must be ridden throughout (no dismount): never walked against the flow
+const RIDE_ONLY_NETS = new Set(['ride_', 'lts0_']);
+// how a one-way street is treated against the flow, from the manifest's routing block
+// and, when given, the network scenario: `net` is a network prefix ('ride_', 'safe_',
+// ...); null or undefined describes every scenario at once
+function contraflowRule(routing, net) {
+  const mode = (routing || {}).contraflow || 'dismount';
+  const w = (routing || {}).dismount_weight || 3;
+  if (mode === 'permit')
+    return 'in this run it is nonetheless ridden both ways (one-way rules ignored)';
+  if (mode === 'prohibit')
+    return 'against the flow it cannot be used at all, not even walking the bike';
+  if (net != null && RIDE_ONLY_NETS.has(net))
+    return 'against the flow it cannot be used at all in this scenario, which must ' +
+      'be ridden throughout (no walking the bike)';
+  if (net != null)
+    return `against the flow the bike is walked, each metre counted as ${w} m`;
+  return `against the flow the bike is walked, each metre counted as ${w} m, ` +
+    'except in the scenario without dismount, where it cannot be used that way at all';
+}
+
 // Grid cells with no modelled resident population carry no sample points and so are
 // absent from the results entirely -- there is no polygon to shade or to click.  The
 // gap reads as poor access unless it is named, so it gets a legend entry of its own,
@@ -1062,7 +1163,7 @@ let isolated = null;
 
 // ---- shareable URL state (#city=…&d=…&v=…&t=…&n=…&l=…&b=…&m=zoom/lat/lng) ----
 const LAYER_CHECKS = ['ltsChk', 'gridChk', 'destChk', 'boundaryChk', 'bufferChk',
-                      'dismountChk'];
+                      'dismountChk', 'onewayChk'];
 // the zoom every city opens at, unless a share link carries its own camera
 const DEFAULT_ZOOM = 11;
 const initialState = location.hash.length > 1
@@ -1101,6 +1202,7 @@ function applyInitialControls() {
   if (l !== null) {
     const on = l.split('.');
     for (const id of LAYER_CHECKS) $(id).checked = on.includes(id);
+    onewayFromLink = true;
   }
   setIf('basemap', initialState.get('b'), v => ['sat', 'positron'].includes(v));
 }
@@ -1172,7 +1274,7 @@ function refreshAvailability() {
     o.disabled = !hasModeData(mode, net, con, o.value);
   for (const o of $('concept').options)
     o.disabled = !['strict', 'lenient'].some(v => hasModeData(mode, net, o.value, v));
-  // in dismount-dependence mode the comparison is fixed (LTS 1–2 with vs without
+  // in dismount-dependence mode the comparison is fixed (LTS 1–2 without vs with
   // dismounting), so the network picker has nothing to choose
   $('network').disabled = gapMode;
   $('gapBandRow').style.display = gapMode ? '' : 'none';
@@ -1416,6 +1518,7 @@ function renderLegends() {
       <span>${c.label}</span>
     </div>
   `).join('');
+  renderOnewayLegend();
 
   // ---- Access / Dist. ----
   const accTitle = $('accLegendTitle');
@@ -1482,6 +1585,47 @@ function renderLegends() {
   }
 }
 
+// inline chevrons for the legend, matching the map's arrow images
+const ONEWAY_ICON = '<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">' +
+  '<path d="M9 3 L14 7 L9 11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path d="M9 3 L14 7 L9 11" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ONEWAY_BOTH_ICON = '<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">' +
+  '<path d="M13 3 L18 7 L13 11 M9 3 L4 7 L9 11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path d="M13 3 L18 7 L13 11 M9 3 L4 7 L9 11" fill="none" stroke="#555" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// the arrows are drawn on the LTS network, so they show only while it does: the
+// option keeps its own setting but is disabled (and has no effect) without it
+function onewayShown() { return $('ltsChk').checked && $('onewayChk').checked; }
+function syncOnewayControl() {
+  const off = !$('ltsChk').checked;
+  $('onewayChk').disabled = off;
+  $('onewayChkRow').classList.toggle('off', off);
+  if (map && map.getLayer('lts_oneway'))
+    map.setLayoutProperty('lts_oneway', 'visibility', onewayShown() ? 'visible' : 'none');
+  renderOnewayLegend();
+}
+
+// legend rows for the one-way arrows, shown only while they are switched on
+function renderOnewayLegend() {
+  const el = $('onewayLegend');
+  if (!el) return;
+  const on = onewayShown();
+  el.style.display = on ? '' : 'none';
+  if (!on) return;
+  const m = manifests[slug] || {};
+  const ow = (m.profile || {}).oneway;
+  const share = ow && ow.oneway_pct != null
+    ? ` (${ow.oneway_pct.toFixed(0)}% of the rideable network)` : '';
+  const zoomHint = map && map.getZoom() < ONEWAY_MINZOOM
+    ? '<div class="leg-note">Zoom in to street level to see the arrows.</div>' : '';
+  const motor = ow && ow.motor_only_km > 0
+    ? `<div class="leg-cat static" title="Tagged one-way for motor traffic, but signed for cycling both ways (a contraflow lane or exemption): ridden in either direction.">` +
+      `${ONEWAY_BOTH_ICON}<span>One-way for cars only; two-way by bike</span></div>` : '';
+  el.innerHTML =
+    `<div class="leg-cat static" title="Arrows indicate direction for cycling; ${contraflowRule(m.routing, mapNetwork())}.">` +
+    `${ONEWAY_ICON}<span>One-way for cycling${share}</span></div>` + motor + zoomHint;
+}
+
 function toggleIsolate(kind, value) {
   isolated = (isolated && isolated.kind === kind && isolated.value === value)
     ? null : { kind, value };
@@ -1499,6 +1643,9 @@ function applyIsolation() {
   // dismount-dependence maps are continuous/derived
   const isAvg = $('threshold').value !== 'iso';
 
+  if (map.getLayer('lts_oneway'))
+    map.setFilter('lts_oneway',
+      onewayFilter(isolated && isolated.kind === 'lts' ? isolated.value : null));
   if (map.getLayer('lts')) {
     if (isolated && isolated.kind === 'lts') {
       map.setPaintProperty('lts', 'line-color', ltsPaint(isolated.value, 'line-color'));
@@ -1739,8 +1886,22 @@ function ltsPopupHTML(p) {
     row('Traffic (assumed ADT)', p.adt ? Math.round(p.adt).toLocaleString() : null) +
     row('Cycling facility', p.bike_facility) +
     row('Dismount required', p.foot_dismount ? 'yes' : null) +
+    row('Direction', onewayText(p)) +
     row('Segment length', p.length_m ? `${p.length_m} m` : null) +
     '</table></div>';
+}
+
+// a link's one-way status, as the directed routing treats it (null before Round 2C
+// tiles, which carry no `ow`, and for links that are not rideable)
+function onewayText(p) {
+  if (p.ow === undefined || p.ow === null || p.bike_permitted !== true) return null;
+  if (p.ow === 1)
+    return '<b>one-way for cycling</b>: ridden only in the direction of the ' +
+      `arrows; ${contraflowRule((manifests[slug] || {}).routing, mapNetwork())}`;
+  if (p.ow === 2)
+    return 'one-way for motor traffic, <b>two-way by bike</b> (contraflow cycling ' +
+      'permitted)';
+  return 'two-way';
 }
 
 // ---- hover tooltips on destination-type point layers ----
@@ -1786,6 +1947,91 @@ function wireHover() {
   }
 }
 
+function onewayShareText() {
+  const ow = ((manifests[slug] || {}).profile || {}).oneway;
+  return ow && ow.oneway_pct != null
+    ? ` In ${manifests[slug].name}, ${ow.oneway_km.toLocaleString(undefined, { maximumFractionDigits: 0 })} km ` +
+      `(${ow.oneway_pct.toFixed(0)}%) of the rideable network is one-way for cycling.`
+    : '';
+}
+
+// ---- What's new in Round 2C ----
+// Effect on one indicator per city: % of residents with a fresh food market within
+// 1000 m, without and with dismount -- [Round 2, Round 2C, change from one-way streets
+// alone, change from everything else].  From round2_vs_round3.csv in
+// process/data/_study_region_outputs/_snapshot_round3_2026-11-20 (Round 3 = Round 2C),
+// where "one-way streets alone" compares contraflow: dismount with permit on the same
+// Round 2C network.  Helsinki's "everything else" is the Round 2B destination fixes.
+const ROUND2C_EFFECT = {
+  barcelona: { ride: [56.1, 48.8, -7.2, -0.1], safe: [91.8, 90.6, -1.2, -0.0] },
+  chennai: { ride: [28.7, 28.3, -0.4, 0.0], safe: [28.9, 28.7, -0.2, 0.0] },
+  curitiba: { ride: [67.0, 64.7, -2.3, -0.0], safe: [67.1, 65.9, -1.2, 0.0] },
+  dar_es_salaam: { ride: [44.5, 44.3, -0.2, 0.0], safe: [50.7, 50.6, -0.1, 0.0] },
+  helsinki: { ride: [40.8, 55.2, -0.8, 15.3], safe: [69.3, 90.4, -0.3, 21.4] },
+  melbourne: { ride: [12.7, 11.4, -1.3, 0.1], safe: [37.0, 36.3, -0.7, -0.0] },
+  mexico_city_proper: { ride: [87.4, 85.8, -1.6, 0.0], safe: [89.8, 89.6, -0.2, -0.0] },
+  minneapolis: { ride: [29.1, 28.0, -1.1, -0.0], safe: [55.3, 54.8, -0.6, 0.1] },
+  suzhou: { ride: [52.0, 51.7, -0.3, -0.0], safe: [52.0, 51.9, -0.1, 0.0] },
+  tarragona: { ride: [59.1, 54.4, -4.7, 0.1], safe: [78.7, 77.4, -1.3, 0.1] },
+  turin: { ride: [89.3, 85.2, -4.1, -0.1], safe: [95.0, 94.3, -0.7, 0.0] },
+  valencia: { ride: [60.2, 52.7, -7.7, 0.2], safe: [92.8, 91.9, -0.9, 0.0] },
+  wurzburg: { ride: [74.8, 72.6, -2.1, -0.1], safe: [81.9, 81.3, -0.7, 0.1] },
+};
+function newsHTML() {
+  const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1);
+  const cell = e => e ? `<td>${e[0].toFixed(1)}</td><td>${e[1].toFixed(1)}</td>` +
+    `<td><b>${sgn(e[2])}</b></td><td>${sgn(e[3])}</td>` : '<td colspan="4">—</td>';
+  const rows = CITY_SLUGS.filter(s => ROUND2C_EFFECT[s]).map(s =>
+    `<tr${s === slug ? ' class="cur"' : ''}><td class="l">${manifests[s].name}</td>` +
+    cell(ROUND2C_EFFECT[s].ride) + cell(ROUND2C_EFFECT[s].safe) + '</tr>').join('');
+  const ow = ((manifests[slug] || {}).profile || {}).oneway;
+  const here = ow && ow.oneway_pct != null
+    ? `<p>In <b>${manifests[slug].name}</b>, ${ow.oneway_pct.toFixed(0)}% of the rideable
+       network is one-way for cycling.</p>` : '';
+  return `<h2>What's new in Round 2C</h2>
+    <p>Round 2C updates the Round 2 results for every city. It is the second of two
+    targeted updates since the Round 2 validation:</p>
+    <h3>Round 2B — destination corrections (October 2026)</h3>
+    <p>Fixes to how particular destinations are represented, prompted by Round 2
+    feedback. In <b>Helsinki</b>, HSL's extended GTFS route types (bus, commuter rail
+    and light rail) are now recognised, so frequent public transport counts bus and
+    train stops, not only tram and metro; and the strict fresh food definition counts
+    convenience stores.</p>
+    <h3>Round 2C — one-way streets (November 2026)</h3>
+    <ul style="margin:2px 0 0 16px;padding:0">
+      <li>Routes are now <b>directed</b>. A one-way street is ridden only with the
+      flow; against it the bike is walked, each metre counted as 3&nbsp;m, as for a
+      footway. The scenario <b>without dismount</b> cannot use a one-way street
+      against the flow at all. Streets signed for two-way cycling (contraflow lanes)
+      are ridden both ways. Round 2 routes could ride against the flow, which
+      overstated access most where one-way streets are common.</li>
+      <li>The street network is now built from a dated OpenStreetMap extract rather
+      than a live query; on its own this changes city results by 0.2 points or less.</li>
+      <li>On the map, <b>Show directed traffic arrows</b> (beneath the LTS network
+      option) adds arrows pointing the way each one-way street may be ridden, shown
+      when zoomed in. In the
+      Validation activity, arrows along each route show its direction of travel, links
+      walked against the flow are drawn dashed with a dark edge, and each route states
+      whether it keeps to the flow.</li>
+      <li>The routes have been regenerated, so the Validation activity starts afresh
+      for Round 2C; answers you gave in Round 2 remain on record with the research
+      team.</li>
+    </ul>
+    ${here}
+    <h3>How much it changed</h3>
+    <p>Residents with a fresh food market within 1000&nbsp;m by low-stress route (%),
+    Round 2 against Round 2C, with the change split into the effect of one-way streets
+    alone and everything else (in Helsinki, the Round 2B corrections). Riding throughout
+    (without dismount) is affected most, since walking against the flow is not allowed.</p>
+    <div class="cmp-tablewrap"><table class="rt news-t"><thead>
+      <tr><th class="l" rowspan="2">City</th><th colspan="4">Without dismount</th>
+          <th colspan="4">With dismount</th></tr>
+      <tr><th>R2</th><th>R2C</th><th>one-way</th><th>other</th>
+          <th>R2</th><th>R2C</th><th>one-way</th><th>other</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <p style="text-align:right"><button class="small" onclick="infoModal.style.display='none'">Close</button></p>`;
+}
+
 function infoHTML() {
   const ind = currentIndicator(), net = $('network').value, mode = $('threshold').value;
   const what = mode === 'dmgap'
@@ -1829,8 +2075,8 @@ function infoHTML() {
     <p><b>${destName(ind)}</b> — for each 100 m population grid cell, the map shows ${what}.</p>
     <h3>Destination</h3><p>Access is counted to ${IND_DESCS[ind]}.</p>
     ${isoSection}${gapSection}
-    <h3>Routing (${mode === 'dmgap' ? 'LTS 1–2, with vs without dismount' : NETWORKS[net].label})</h3>
-    <p>Routes are computed over ${mode === 'dmgap' ? NETWORKS.safe_.desc + ', compared with ' + NETWORKS.ride_.desc : NETWORKS[net].desc}. Level of Traffic Stress (LTS) grades each
+    <h3>Routing (${mode === 'dmgap' ? 'LTS 1–2, without vs with dismount' : NETWORKS[net].label})</h3>
+    <p>Routes are computed over ${mode === 'dmgap' ? NETWORKS.ride_.desc + ', compared with ' + NETWORKS.safe_.desc : NETWORKS[net].desc}. Level of Traffic Stress (LTS) grades each
     rideable street segment from 1 (lowest stress, suitable for all riders) to 4 (high
     stress), based on cycling infrastructure, street class, speed limit and assumed traffic
     volumes derived from OpenStreetMap. Links that cannot be ridden are not on that scale:
@@ -1854,6 +2100,13 @@ function infoHTML() {
     <p>Because that allowance can carry a lot of weight, the same low-stress measure is
     also computed <b>without</b> it (Network: “LTS 1–2, no dismount”), and the
     <b>Dismount dependence</b> indicator maps the difference between the two.</p>
+    <h3>One-way streets (Round 2C)</h3>
+    <p>Routes are <b>directed</b>: a one-way street is ridden only with the flow, and
+    ${contraflowRule((manifests[slug] || {}).routing)}. A street tagged one-way for
+    motor traffic but signed for cycling both ways (a contraflow lane) is ridden in
+    either direction.${onewayShareText()} Show the LTS network, switch on <b>Show directed traffic
+    arrows</b> beneath it, and zoom in to see arrows pointing the way each one may be ridden; click a street for its
+    direction.</p>
     <h3>Destination definitions</h3>
     <p>Each destination category is measured with a narrower and a broader definition
     (the <b>Includes</b> menu); comparing the two brackets the plausible range for
@@ -1947,6 +2200,18 @@ async function loadCity(s) {
         layout: { visibility: $('ltsChk').checked ? 'visible' : 'none' },
         paint: { 'line-color': ltsPaint(null, 'line-color'),
                  'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.4, 13, 1.6, 16, 3.5] } },
+      // direction arrows on one-way links (see ONEWAY_BASE); opt-in, street zoom only.
+      // Tiles published before Round 2C have no `ow`, so the filter matches nothing.
+      { id: 'lts_oneway', type: 'symbol', source: 'city_lts', 'source-layer': 'lts',
+        minzoom: ONEWAY_MINZOOM, filter: onewayFilter(null),
+        layout: { visibility: onewayShown() ? 'visible' : 'none',
+                  'symbol-placement': 'line',
+                  'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 14, 60, 17, 120],
+                  'icon-image': ['match', ['get', 'ow'], 2, 'oneway-both', 'oneway-arrow'],
+                  'icon-size': ['interpolate', ['linear'], ['zoom'], 14, 0.6, 16, 0.95, 18, 1.25],
+                  'icon-rotation-alignment': 'map',
+                  'icon-allow-overlap': true, 'icon-ignore-placement': true },
+        paint: { 'icon-opacity': ['match', ['get', 'ow'], 2, 0.7, 0.9] } },
       // links riders must dismount and walk, weighted by the population routed
       // over them: candidate locations for cycling infrastructure.  Only present
       // for cities analysed with it (the tiles have no such layer otherwise).
@@ -1990,6 +2255,11 @@ async function loadCity(s) {
     map.addControl(new CompareControl(), 'top-right');
     map.addControl(new maplibregl.NavigationControl());
     map.on('moveend', updateHash);
+    // setStyle (each city switch) drops added images; re-add on demand
+    map.on('styleimagemissing', e => {
+      if (e.id in ONEWAY_IMAGES) addOnewayImages();
+    });
+    map.on('zoomend', renderOnewayLegend);
     map.on('click', e => {
       // while the ruler is active, clicks drop vertices instead of opening popups
       if (measuring) { addMeasurePoint(e.lngLat); return; }
@@ -2070,7 +2340,16 @@ $('dismountChk').onchange = e => {
   updateHash();
 };
 $('city').onchange = () => loadCity($('city').value);
-$('ltsChk').onchange = e => { map.setLayoutProperty('lts', 'visibility', e.target.checked ? 'visible' : 'none'); updateHash(); };
+$('ltsChk').onchange = e => {
+  map.setLayoutProperty('lts', 'visibility', e.target.checked ? 'visible' : 'none');
+  syncOnewayControl();
+  updateHash();
+};
+$('onewayChk').onchange = e => {
+  saveOnewayPref(e.target.checked);
+  syncOnewayControl();
+  updateHash();
+};
 $('gridChk').onchange = e => { map.setLayoutProperty('grid', 'visibility', e.target.checked ? 'visible' : 'none'); renderHisto(); updateHash(); };
 $('destChk').onchange = () => { updateOverlays(); updateHash(); };
 $('boundaryChk').onchange = e => { map.setLayoutProperty('boundary', 'visibility', e.target.checked ? 'visible' : 'none'); updateHash(); };
@@ -2102,6 +2381,7 @@ $('shareBtn').onclick = async () => {
 };
 const infoModal = $('infoModal');
 $('infoBtn').onclick = () => { $('infoBody').innerHTML = infoHTML(); infoModal.style.display = 'flex'; };
+$('newsBtn').onclick = () => { $('infoBody').innerHTML = newsHTML(); infoModal.style.display = 'flex'; };
 infoModal.onclick = e => { if (e.target === infoModal) infoModal.style.display = 'none'; };
 $('reportBtn').onclick = () => {
   $('reportTitle').textContent = `${manifests[slug].name} — cycling validation report`;
@@ -2110,7 +2390,7 @@ $('reportBtn').onclick = () => {
 };
 $('reportClose').onclick = () => { $('reportView').style.display = 'none'; $('reportFrame').src = ''; };
 
-// ================= route assessment (Part 2 of the Round 2 validation) =======
+// ================= route assessment (Round 2 validation, updated in Round 2C) ===
 // Walks a stratified sample of points, showing the actual routes the indicators
 // used to reach the nearest destination of each category under each routing
 // measure, and collects a short structured judgement per point.
@@ -2126,16 +2406,16 @@ const CAT_COLORS = { fresh_food_market: '#e6194b', pt_frequent: '#2e50e7',
 const MEASURE_UI = {
   lts1: {
     full: 'Low stress (LTS 1), allowing dismount', btn: 'LTS 1',
-    assume: 'most children could feel safe riding on these streets (LTS 1), allowing dismount to walk the bike where required' },
+    assume: 'most children could feel safe riding on these streets (LTS 1), allowing dismount to walk the bike where required — along a footway, or against the flow of a one-way street' },
   low_stress_ride: {
     full: 'Low stress (LTS 1–2), without dismount', btn: 'LTS 1–2<br>no dismount',
-    assume: 'most adults could feel safe riding on these streets (LTS 1–2), and the whole route can be ridden — no getting off to push' },
+    assume: 'most adults could feel safe riding on these streets (LTS 1–2), and the whole route can be ridden — no getting off to push, so one-way streets are used only with the flow' },
   low_stress: {
     full: 'Low stress (LTS 1–2), allowing dismount', btn: 'LTS 1–2',
-    assume: 'most adults could feel safe riding on these streets (LTS 1–2), allowing dismount to walk the bike where required' },
+    assume: 'most adults could feel safe riding on these streets (LTS 1–2), allowing dismount to walk the bike where required — along a footway, or against the flow of a one-way street' },
   danger_weighted: {
     full: 'Stress penalty, allowing dismount', btn: 'Stress<br>penalty',
-    assume: 'riders will use higher-stress streets (LTS 3–4) where they must, but each metre of those counts as 1.25 m, allowing dismount to walk the bike where required' },
+    assume: 'riders will use higher-stress streets (LTS 3–4) where they must, but each metre of those counts as 1.25 m, allowing dismount to walk the bike where required — along a footway, or against the flow of a one-way street' },
 };
 // assessment measure key -> dashboard Network option (column infix), so the
 // choropleth and summary always describe the network whose routes are drawn
@@ -2328,7 +2608,11 @@ function syncDashboardNetwork() {
 // Round 2 response record. The key is deliberately new: `cyclingValidationResponses:`
 // holds the earlier per-point 1–5 shape, which cannot be mapped onto per-network
 // yes/no answers. That data is left in place untouched rather than migrated.
-const RESP_PREFIX = 'cyclingValidationV2:';
+// Round 2C regenerated every city's routes (directed routing), so answers saved against
+// the Round 2 routes would land on different points: a new key starts afresh and leaves
+// the Round 2 record ('cyclingValidationV2:') in place, untouched.
+const RESP_PREFIX = 'cyclingValidationV2C:';
+const VALIDATION_ROUND = '2C';
 const RATER_KEY = 'cyclingValidationRater';
 function respKey(s) { return RESP_PREFIX + s; }
 function loadResponses(s) {
@@ -2422,6 +2706,32 @@ async function loadRoutes(s) {
   refreshActivityStatus(s);
 }
 
+// How each route keeps to the direction of one-way streets, stated so a rater can
+// confirm it matches the scenario's rule.  Only for directed route files (Round 2C).
+const RIDE_ONLY = new Set(['lts0', 'low_stress_ride']);
+function directionText(pt, c) {
+  if (!routeData || routeData.routing !== 'directed') return '';
+  const rt = routeFor(pt.id, assessMeasure, c.key);
+  if (!rt || !rt.ok || !(rt.seg || []).length) return '';
+  const withFlow = rt.seg.filter(s => s.ow).length;
+  const against = rt.seg.filter(s => s.cf);
+  const againstM = Math.round(against.reduce((t, s) => t + s.m, 0));
+  const links = n => `${n} one-way link${n === 1 ? '' : 's'}`;
+  if (against.length) {
+    // the exporter refuses these; shown, rather than hidden, should one ever appear
+    if (RIDE_ONLY.has(assessMeasure) || routeData.contraflow === 'prohibit'
+        || against.some(s => !s.d))
+      return `<span class="dir-bad">⚠ travels ${againstM.toLocaleString()} m against ` +
+        'the flow, which this scenario does not allow — please report it</span>';
+    return `<span class="dir-cf">walks ${againstM.toLocaleString()} m against the flow ` +
+      `on ${links(against.length)} (bike pushed, counted ×${DISMOUNT_W})</span>` +
+      (withFlow ? `; with the flow on ${links(withFlow)}` : '');
+  }
+  if (withFlow) return `<span class="dir-ok">✓ with the flow on ` +
+    `${withFlow === 1 ? 'its one-way link' : `all ${links(withFlow)}`}</span>`;
+  return '<span class="dir-ok">✓ uses no one-way streets</span>';
+}
+
 function routeFor(pointId, measure, cat) {
   return (routeData.routes || []).find(
     x => x.p === pointId && x.meas === measure && x.cat === cat);
@@ -2432,16 +2742,18 @@ function routeFor(pointId, measure, cat) {
 // where the crossing term appears only on the stress-penalty network.
 const DANGER_W = 1.25, DISMOUNT_W = 3;
 function costBreakdown(rt) {
-  let low = 0, high = 0, walked = 0;
+  // walkedCf: the part of `walked` pushed against the flow of a one-way street
+  // (directed routing, Round 2C), as distinct from walking a footway
+  let low = 0, high = 0, walked = 0, walkedCf = 0;
   for (const s of rt.seg || []) {
-    if (s.d) walked += s.m;
+    if (s.d) { walked += s.m; if (s.cf) walkedCf += s.m; }
     else if (s.lts === 3 || s.lts === 4) high += s.m;
     else low += s.m;
   }
   const predicted = low + DANGER_W * high + DISMOUNT_W * walked;
   // travelled is derived from the same segment sum as the parts, so the
   // displayed total always equals the displayed components
-  return { low, high, walked, travelled: low + high + walked,
+  return { low, high, walked, walkedCf, travelled: low + high + walked,
            imped: Math.max(0, rt.cm - predicted) };
 }
 function travelledM(rt) {
@@ -2474,8 +2786,12 @@ function breakdownText(pt, c) {
   const parts = [`${ridden.toLocaleString()} m ridden`];
   if (high) parts.push(`(${high.toLocaleString()} m higher-stress ` +
     `× ${DANGER_W} stress penalty)`);
-  if (walk) parts.push(`(${walk.toLocaleString()} m walk ` +
+  // walking split by why: a footway, or pushing against a one-way street
+  const walkCf = Math.min(walk, Math.round(b.walkedCf)), walkFw = walk - walkCf;
+  if (walkFw) parts.push(`(${walkFw.toLocaleString()} m walk ` +
     `× ${DISMOUNT_W} dismount penalty)`);
+  if (walkCf) parts.push(`(${walkCf.toLocaleString()} m walked against one-way ` +
+    `× ${DISMOUNT_W})`);
   if (wCross) parts.push(`(${wCross.toLocaleString()} m crossings)`);
   return parts.join(' + ');
 }
@@ -2506,6 +2822,15 @@ function ensureAssessLayers() {
   // highlighter styling: thick and semi-transparent so the street underneath
   // (and its LTS colour) stays readable through the route
   const w = ['interpolate', ['linear'], ['zoom'], 11, 6, 14, 11, 17, 16];
+  // walked against the flow of a one-way street: a dark dashed casing around the
+  // (dashed, walked) route line, so it reads apart from walking a footway
+  map.addLayer({ id: 'assess_contraflow', type: 'line', source: 'assess',
+    filter: ['all', ['==', ['geometry-type'], 'LineString'],
+             ['==', ['get', 'conn'], 0], ['==', ['get', 'cf'], 1]],
+    layout: { 'line-cap': 'butt', 'line-join': 'round' },
+    paint: { 'line-color': '#111', 'line-opacity': 0.9,
+             'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 14, 2, 17, 2.5],
+             'line-gap-width': w, 'line-dasharray': [2, 1.2] } });
   map.addLayer({ id: 'assess_ridden', type: 'line', source: 'assess',
     filter: ['all', ['==', ['geometry-type'], 'LineString'],
              ['==', ['get', 'conn'], 0], ['==', ['get', 'd'], 0]],
@@ -2532,6 +2857,17 @@ function ensureAssessLayers() {
     filter: ['==', ['get', 'conn'], 2],
     paint: { 'line-color': colorExpr, 'line-opacity': 0.5, 'line-width': 1.5,
              'line-dasharray': [2, 2] } });
+  // direction of travel along the route (segments are exported in travel order), so
+  // a rater can check it against the one-way arrows on the street network
+  addOnewayImages();
+  map.addLayer({ id: 'assess_arrows', type: 'symbol', source: 'assess', minzoom: 12,
+    filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'conn'], 0]],
+    layout: { 'symbol-placement': 'line',
+              'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 12, 70, 16, 110],
+              'icon-image': 'route-arrow',
+              'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 0.9],
+              'icon-rotation-alignment': 'map',
+              'icon-allow-overlap': true, 'icon-ignore-placement': true } });
   map.addLayer({ id: 'assess_dest', type: 'circle', source: 'assess',
     filter: ['==', ['get', 'kind'], 'dest'],
     paint: { 'circle-radius': 6, 'circle-color': colorExpr,
@@ -2572,8 +2908,11 @@ function wireAssessHover() {
     const bits = [`${Math.round(p.m).toLocaleString()} m`];
     if (p.lts) bits.push(`LTS ${p.lts}`);
     if (p.hw) bits.push(p.hw);
-    return `<b>${p.d ? 'Walked (bike dismounted)' : 'Ridden'}` +
-           `${p.n ? ' — ' + p.n : ''}</b><br>` + bits.join(' · ') +
+    const how = p.cf ? (p.d ? 'Walked against a one-way street' : 'Ridden against a one-way street')
+      : p.d ? 'Walked (bike dismounted)' : 'Ridden';
+    return `<b>${how}${p.n ? ' — ' + p.n : ''}</b><br>` + bits.join(' · ') +
+           (p.ow ? '<br>one-way street, travelled with the flow' : '') +
+           (p.cf && p.d ? '<br>the bike is pushed against the flow' : '') +
            (p.d ? '<br>walked distance counts ×3 toward the limit' : '') +
            `<br><span style="opacity:.75">route to ${catLabel(p.cat).toLowerCase()}</span>`;
   };
@@ -2623,6 +2962,7 @@ function drawStep() {
     if (!rt || !rt.ok) continue;
     for (const s of (rt.seg || [])) {
       line(s.c, { cat: c.key, conn: 0, d: s.d, lts: s.lts, m: s.m,
+                  cf: s.cf ? 1 : 0, ow: s.ow ? 1 : 0,
                   hw: s.hw || '', n: s.n || '' });
     }
     // the leg from the sample point out to the node the route starts from: real
@@ -2750,10 +3090,24 @@ function stepHTML() {
              `${Math.round(rt.net).toLocaleString()}</td>`;
     }).join('');
     const cmp = dismountCompareText(pt, c);
+    const dir = directionText(pt, c);
     return `<tr><td class="l"><span class="dot" style="background:${CAT_COLORS[c.key] || '#888'}"></span>` +
            `${c.label}<div class="bd-x">${breakdownText(pt, c)}</div>` +
+           (dir ? `<div class="dir-x">${dir}</div>` : '') +
            (cmp ? `<div class="dm-x">${cmp}</div>` : '') + `</td>${cells}</tr>`;
   }).join('');
+  const directed = routeData.routing === 'directed';
+  // walking against the flow applies only where the scenario may dismount and the
+  // region allows it; elsewhere its key entry would suggest a rule that cannot occur
+  const walksContraflow = directed && !RIDE_ONLY.has(assessMeasure)
+    && routeData.contraflow !== 'prohibit';
+  // a scenario ridden throughout (no dismount) never walks, so has no walked key entries
+  const walks = !RIDE_ONLY.has(assessMeasure);
+  const onewayRule = !directed ? '' : RIDE_ONLY.has(assessMeasure)
+    ? ' One-way streets: this scenario must be ridden throughout, so a one-way street is used only with the flow &mdash; never against it.'
+    : routeData.contraflow === 'prohibit'
+    ? ' One-way streets: used only with the flow, not even walking the bike against it.'
+    : ` One-way streets: ridden with the flow; against it the bike is pushed (dashed with a dark edge) and counted ×${DISMOUNT_W}.`;
   return `
     ${netBtnsHTML(assessMeasure)}
     <table class="rt"><thead><tr><th class="l">Distance (m)</th>` +
@@ -2763,15 +3117,22 @@ function stepHTML() {
     <div class="rkey">
       <span><svg width="24" height="8"><line x1="1" y1="4" x2="23" y2="4"
         stroke="#777" stroke-width="4" stroke-linecap="round"/></svg> ridden</span>
-      <span><svg width="24" height="8"><line x1="1" y1="4" x2="23" y2="4"
-        stroke="#777" stroke-width="4" stroke-dasharray="4 3"/></svg> walked</span>
+      ${walks ? `<span><svg width="24" height="8"><line x1="1" y1="4" x2="23" y2="4"
+        stroke="#777" stroke-width="4" stroke-dasharray="4 3"/></svg> walked</span>` : ''}
       <span><svg width="24" height="8"><line x1="1" y1="4" x2="23" y2="4"
         stroke="#777" stroke-width="2.5" stroke-linecap="round"
         stroke-dasharray="0.1 4.5"/></svg> connection</span>
+      ${walksContraflow ? `<span><svg width="24" height="12"><line x1="1" y1="6" x2="23" y2="6"
+        stroke="#111" stroke-width="8" stroke-dasharray="4 2.4"/><line x1="1" y1="6" x2="23" y2="6"
+        stroke="#bbb" stroke-width="4" stroke-dasharray="4 3"/></svg> walked against one-way</span>` : ''}
+      ${directed ? `<span><svg width="16" height="12"><path d="M5 2 L11 6 L5 10" fill="none" stroke="#000"
+        stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2 L11 6 L5 10"
+        fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        direction of travel</span>` : ''}
     </div>
     <div style="font-size:10px;color:#666;margin:2px 0 6px">
-      Distance compared with the 2000 m / 5000 m threshold; penalties are incurred by higher-stress riding (×1.25) and dismount (walking; ×3) . The no-dismount route (LSR) may not walk at all,
-      so where it is longer or missing, that access depends on getting off and pushing the bike. Dotted legs join the sample point and the
+      Distance compared with the 2000 m / 5000 m threshold; penalties are incurred by higher-stress riding (×1.25) and dismount (walking; ×3). The no-dismount route (LSR) may not walk at all,
+      so where it is longer or missing, that access depends on getting off and pushing the bike.${onewayRule} Dotted legs join the sample point and the
       destination to the network and count at face value. Selected network route is highlighted and displayed on the map; &ldquo;—&rdquo; = not reachable.</div>
     <div class="q">
       <b>Under the assumptions of the selected &ldquo;${measLabel(assessMeasure)}&rdquo;
@@ -2905,7 +3266,7 @@ const CSV_HEAD = ['rater', 'city', 'slug', 'codename', 'seed', 'generated', 'exp
   'issues', 'dest_types', 'comment'].concat(
   CSV_CATS.flatMap(c => [`${c}_m`, `${c}_path_m`]),
   // appended later, so readers of the original 32 columns are unaffected
-  ['rank_set', 'loaded_from']);
+  ['rank_set', 'loaded_from', 'round']);
 
 // rd may be null when a city's routes JSON could not be re-read (export-all): the
 // answers still export, without the distance columns.
@@ -2914,7 +3275,8 @@ function csvRows(r, rd, stamp) {
   const base = { rater: r.rater || '', city: rd ? rd.name : (r.name || ''),
                  slug: r.slug, codename: rd ? rd.codename : '',
                  seed: rd ? rd.seed : '', generated: rd ? rd.generated : '',
-                 exported_at: stamp, loaded_from: r.loadedFrom || '' };
+                 exported_at: stamp, loaded_from: r.loadedFrom || '',
+                 round: VALIDATION_ROUND };
   const measKeys = rd ? rd.measures.map(m => m.key) : Object.keys(MEASURE_UI);
 
   const pts = rd ? rd.points
@@ -3489,17 +3851,15 @@ function startAssessment() {
   ensureAssessLayers();
   // hide the grid choropleth so routes read clearly
   if (map.getLayer('grid')) map.setLayoutProperty('grid', 'visibility', 'none');
-  // Two layers are the standing context for judging a route: the destinations show
-  // where the closest ones actually are, and the dismount priority links explain a
-  // continuous route that includes walking. Turn both on, remembering what the rater
-  // had so exiting puts it back. Setting .checked does not fire the change handlers,
-  // so the map state is applied directly.
+  // The destinations are the standing context for judging a route (where the closest
+  // ones actually are), so they are switched on. The dismount priority links start
+  // hidden, so the routes read clearly; the rater can switch them on. What the rater
+  // had is remembered so exiting puts it back. Setting .checked does not fire the
+  // change handlers, so the map state is applied directly.
   preAssessLayers = { dest: $('destChk').checked, dismount: $('dismountChk').checked };
   $('destChk').checked = true;
-  if ((manifests[slug].layers || {}).dismount && map.getLayer('dismount')) {
-    $('dismountChk').checked = true;
-    map.setLayoutProperty('dismount', 'visibility', 'visible');
-  }
+  $('dismountChk').checked = false;
+  if (map.getLayer('dismount')) map.setLayoutProperty('dismount', 'visibility', 'none');
   updateOverlays();
   goStage('start');
 }
@@ -3641,9 +4001,10 @@ function clearMeasure() {
 // the workbook is no longer filled in by raters.
 const TOUR_STEPS = [
   { popover: {
-      title: 'GOHSC Cycling Indicators — Round 2 validation',
+      title: 'GOHSC Cycling Indicators — Round 2C validation update',
       description: 'This dashboard supports Round 2 validation of the Global Observatory of Healthy and Sustainable Cities (GOHSC) cycling ' +
-        'accessibility indicators, as calculated within the GHSCI tool. Explore your city\'s results against your local ' +
+        'accessibility indicators, as calculated within the GHSCI tool, now updated for <b>Round 2C</b>: routes respect ' +
+        'the direction of one-way streets (see <b>What&rsquo;s new</b>).Explore your city\'s results against your local ' +
         'knowledge, then record everything in the <b>Validation activity</b> — no ' +
         'separate workbook to fill in. This short tour shows the tools — reopen it ' +
         'any time with the <b>Tour</b> button.' } },
@@ -3675,8 +4036,10 @@ const TOUR_STEPS = [
         '<b>Low stress (LTS 1)</b> — streets most children could ride; ' +
         '<b>LTS 1–2 without dismount</b> — low stress and ridden the whole way; ' +
         '<b>LTS 1–2 allowing dismount</b> — the same, but the rider may get off and ' +
-        'push along a footway link; and <b>stress penalty</b> — the whole cycleable ' +
-        'network, with higher-stress length counted at 1.25×. The <b>ⓘ</b> button ' +
+        'push along a footway link or against a one-way street; and <b>stress penalty</b> — the whole cycleable ' +
+        'network, with higher-stress length counted at 1.25×. They run from the strictest ' +
+        'to the most lenient. In every scenario one-way streets are ridden only with the ' +
+        'flow (Round 2C). The <b>ⓘ</b> button ' +
         'explains the current combination in plain language.' } },
   { element: '#showing', popover: {
       title: 'What the map shows',
@@ -3691,9 +4054,11 @@ const TOUR_STEPS = [
         'closed to bikes altogether, have their own entries beneath it, and clicking any ' +
         'legend entry isolates that category on the map. <b>Dismount priority links</b> ' +
         'highlights the footways riders must walk, drawn thicker the more residents’ ' +
-        'access depends on them. Destinations and dismount links are switched on ' +
-        'automatically while you are assessing routes, and put back as you had them ' +
-        'when you exit.' } },
+        'access depends on them. <b>Show directed traffic arrows</b>, beneath the LTS ' +
+        'network option, adds arrows at street zoom, ' +
+        'pointing the way each one-way street may be ridden. While you are assessing routes, ' +
+        'destinations are switched on and dismount priority links start hidden (switch them ' +
+        'on if you wish); both are put back as you had them when you exit.' } },
   { element: '#basemap', popover: {
       title: 'Ground truth with satellite',
       description: 'Switch to the grayscale <b>satellite</b> basemap to check streets ' +
@@ -3888,7 +4253,7 @@ const CMP_TYPES = {
   extra:  { label: 'Extra riding distance without dismount', unit: 'mean extra distance (m)' },
 };
 const CMP_NETS = ['lts1_', 'ride_', 'safe_', ''];
-const CMP_DMGAP_NET = 'Low stress (LTS 1–2), with vs without dismount';
+const CMP_DMGAP_NET = 'Low stress (LTS 1–2), without vs with dismount';
 const CMP_GROUP_LABELS = { types: 'Indicator', inds: 'Destination',
                            dists: 'Distance threshold', nets: 'Network' };
 const CMP_GROUP_TIPS = {
@@ -4418,7 +4783,7 @@ function rankingSVG({ col, have, missing, notes = [] }) {
     }
   }
   y += 6;
-  o.push(t(16, y, `Source: GHSCI cycling indicators, Round 2 validation · ${cmpToday()}`,
+  o.push(t(16, y, `Source: GHSCI cycling indicators, Round 2C validation · ${cmpToday()}`,
     `font-size="10.5" fill="#888"`));
   const H = y + 14;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ` +
@@ -4632,7 +4997,7 @@ function contrastSVG(data) {
     }
   }
   y += 6;
-  o.push(t(16, y, `Source: GHSCI cycling indicators, Round 2 validation · ${cmpToday()}`, 'font-size="10.5" fill="#888"'));
+  o.push(t(16, y, `Source: GHSCI cycling indicators, Round 2C validation · ${cmpToday()}`, 'font-size="10.5" fill="#888"'));
   const H = y + 14;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ` +
     `font-family="${RK.font}" role="img" aria-label="${cmpEsc(`${cityName} compared with all studied cities`)}">` +
@@ -4924,7 +5289,7 @@ function groupsSVG(g) {
     y += 4;
   }
   y += 6;
-  o.push(t(16, y, `Source: GHSCI cycling indicators, Round 2 validation · ${cmpToday()}`, 'font-size="10.5" fill="#888"'));
+  o.push(t(16, y, `Source: GHSCI cycling indicators, Round 2C validation · ${cmpToday()}`, 'font-size="10.5" fill="#888"'));
   const H = y + 14;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ` +
     `font-family="${RK.font}" role="img" aria-label="Cities grouped by similarity">` +
@@ -5007,11 +5372,14 @@ function cmpInitFromMap() {
   const mode = $('threshold').value, con = $('concept').value,
         net = $('network').value, vari = $('variation').value;
   const std = STANDARD_CONCEPTS.includes(con);
-  cmpFilter.types = new Set(mode === 'avg' ? ['avg'] : mode === 'dmgap' ? ['dmgap', 'extra'] : ['access']);
-  cmpFilter.inds = new Set(std ? [CMP_CONCEPTS[con][vari]] : STANDARD_INDS);
-  cmpFilter.dists = new Set(ISO_DISTANCES.map(d => parseInt(d)));
-  cmpFilter.nets = new Set([net]);
-  cmpFilter.custom = !std;
+  // The table opens on the headline comparison: access to all destinations combined
+  // (strict) within 2,000 and 5,000 m, low stress (LTS 1–2) without and with dismount,
+  // strictest first. The ranking and city-contrast views follow the map's selection.
+  cmpFilter.types = new Set(['access']);
+  cmpFilter.inds = new Set([CMP_CONCEPTS.all.strict]);
+  cmpFilter.dists = new Set([2000, 5000]);
+  cmpFilter.nets = new Set(['ride_', 'safe_']);
+  cmpFilter.custom = false;
   Object.assign(rk, { measure: mode === 'dmgap' ? 'extra' : 'avg',
                       concept: std ? con : 'food', variant: vari, net });
   Object.assign(ct, { city: slug, type: mode === 'avg' ? 'avg' : mode === 'dmgap' ? 'dmgap' : 'access',
@@ -5180,6 +5548,9 @@ $('grChart').addEventListener('pointerleave', rkHideTip);
   }));
   fillSelect($('city'), CITY_SLUGS.map(s => [s, manifests[s].name]));
   applyInitialControls();
+  // one-way arrows: a share link's layer list wins, else this viewer's last choice
+  if (!onewayFromLink) $('onewayChk').checked = onewayPref();
+  syncOnewayControl();
   const c = initialState && initialState.get('city');
   const startSlug = CITY_SLUGS.includes(c) ? c : CITY_SLUGS[0];
   $('city').value = startSlug;

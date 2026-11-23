@@ -5,7 +5,7 @@
  "layers": {
   "lts": {
    "file": "lts.geojsonl",
-   "features": 373841
+   "features": 373840
   },
   "grid": {
    "file": "grid.geojsonl",
@@ -13,7 +13,7 @@
   },
   "dismount": {
    "file": "dismount.geojsonl",
-   "features": 15746
+   "features": 16430
   },
   "destinations": {
    "file": "destinations.geojsonl",
@@ -25,7 +25,7 @@
   },
   "ac_local": {
    "file": "ac_local.geojsonl",
-   "features": 93448
+   "features": 93447
   },
   "ac_complete": {
    "file": "ac_complete.geojsonl",
@@ -48,109 +48,43 @@
    "features": 1
   }
  },
+ "routing": {
+  "directed": true,
+  "contraflow": "dismount",
+  "trip_direction": "outbound",
+  "dismount_weight": 3.0
+ },
  "bbox": [
   -99.32916,
   19.20082,
   -98.94061,
   19.58125
  ],
+ "center": [
+  -99.12845,
+  19.37966
+ ],
+ "profile": {
+  "area_sqkm": 810.7,
+  "pop_est": 7663712,
+  "network_km": 27282.2,
+  "lts_share": {
+   "1": 11.19,
+   "2": 59.62,
+   "3": 9.32,
+   "4": 10.21,
+   "dismount": 7.9,
+   "excluded": 1.77
+  },
+  "oneway": {
+   "rideable_km": 24645.3,
+   "oneway_km": 6487.2,
+   "oneway_pct": 26.3,
+   "motor_only_km": 63.3,
+   "motor_only_pct": 0.3
+  }
+ },
  "grid_columns": [
-  "pct_access_cycle_fresh_food_market_500m",
-  "pct_access_cycle_fresh_food_market_1000m",
-  "pct_access_cycle_fresh_food_market_2000m",
-  "pct_access_cycle_fresh_food_market_5000m",
-  "pct_access_cycle_fresh_food_pooled_500m",
-  "pct_access_cycle_fresh_food_pooled_1000m",
-  "pct_access_cycle_fresh_food_pooled_2000m",
-  "pct_access_cycle_fresh_food_pooled_5000m",
-  "pct_access_cycle_pt_any_500m",
-  "pct_access_cycle_pt_any_1000m",
-  "pct_access_cycle_pt_any_2000m",
-  "pct_access_cycle_pt_any_5000m",
-  "pct_access_cycle_pt_frequent_500m",
-  "pct_access_cycle_pt_frequent_1000m",
-  "pct_access_cycle_pt_frequent_2000m",
-  "pct_access_cycle_pt_frequent_5000m",
-  "pct_access_cycle_public_open_space_any_500m",
-  "pct_access_cycle_public_open_space_any_1000m",
-  "pct_access_cycle_public_open_space_any_2000m",
-  "pct_access_cycle_public_open_space_any_5000m",
-  "pct_access_cycle_public_open_space_large_500m",
-  "pct_access_cycle_public_open_space_large_1000m",
-  "pct_access_cycle_public_open_space_large_2000m",
-  "pct_access_cycle_public_open_space_large_5000m",
-  "pct_access_cycle_activity_centre_local_500m",
-  "pct_access_cycle_activity_centre_local_1000m",
-  "pct_access_cycle_activity_centre_local_2000m",
-  "pct_access_cycle_activity_centre_local_5000m",
-  "pct_access_cycle_activity_centre_complete_500m",
-  "pct_access_cycle_activity_centre_complete_1000m",
-  "pct_access_cycle_activity_centre_complete_2000m",
-  "pct_access_cycle_activity_centre_complete_5000m",
-  "pct_access_cycle_all_strict_500m",
-  "pct_access_cycle_all_strict_1000m",
-  "pct_access_cycle_all_strict_2000m",
-  "pct_access_cycle_all_strict_5000m",
-  "pct_access_cycle_all_lenient_500m",
-  "pct_access_cycle_all_lenient_1000m",
-  "pct_access_cycle_all_lenient_2000m",
-  "pct_access_cycle_all_lenient_5000m",
-  "avg_cycle_dist_fresh_food_market",
-  "avg_cycle_dist_fresh_food_pooled",
-  "avg_cycle_dist_pt_any",
-  "avg_cycle_dist_pt_frequent",
-  "avg_cycle_dist_public_open_space_any",
-  "avg_cycle_dist_public_open_space_large",
-  "avg_cycle_dist_activity_centre_local",
-  "avg_cycle_dist_activity_centre_complete",
-  "pct_access_cycle_safe_fresh_food_market_500m",
-  "pct_access_cycle_safe_fresh_food_market_1000m",
-  "pct_access_cycle_safe_fresh_food_market_2000m",
-  "pct_access_cycle_safe_fresh_food_market_5000m",
-  "pct_access_cycle_safe_fresh_food_pooled_500m",
-  "pct_access_cycle_safe_fresh_food_pooled_1000m",
-  "pct_access_cycle_safe_fresh_food_pooled_2000m",
-  "pct_access_cycle_safe_fresh_food_pooled_5000m",
-  "pct_access_cycle_safe_pt_any_500m",
-  "pct_access_cycle_safe_pt_any_1000m",
-  "pct_access_cycle_safe_pt_any_2000m",
-  "pct_access_cycle_safe_pt_any_5000m",
-  "pct_access_cycle_safe_pt_frequent_500m",
-  "pct_access_cycle_safe_pt_frequent_1000m",
-  "pct_access_cycle_safe_pt_frequent_2000m",
-  "pct_access_cycle_safe_pt_frequent_5000m",
-  "pct_access_cycle_safe_public_open_space_any_500m",
-  "pct_access_cycle_safe_public_open_space_any_1000m",
-  "pct_access_cycle_safe_public_open_space_any_2000m",
-  "pct_access_cycle_safe_public_open_space_any_5000m",
-  "pct_access_cycle_safe_public_open_space_large_500m",
-  "pct_access_cycle_safe_public_open_space_large_1000m",
-  "pct_access_cycle_safe_public_open_space_large_2000m",
-  "pct_access_cycle_safe_public_open_space_large_5000m",
-  "pct_access_cycle_safe_activity_centre_local_500m",
-  "pct_access_cycle_safe_activity_centre_local_1000m",
-  "pct_access_cycle_safe_activity_centre_local_2000m",
-  "pct_access_cycle_safe_activity_centre_local_5000m",
-  "pct_access_cycle_safe_activity_centre_complete_500m",
-  "pct_access_cycle_safe_activity_centre_complete_1000m",
-  "pct_access_cycle_safe_activity_centre_complete_2000m",
-  "pct_access_cycle_safe_activity_centre_complete_5000m",
-  "pct_access_cycle_safe_all_strict_500m",
-  "pct_access_cycle_safe_all_strict_1000m",
-  "pct_access_cycle_safe_all_strict_2000m",
-  "pct_access_cycle_safe_all_strict_5000m",
-  "pct_access_cycle_safe_all_lenient_500m",
-  "pct_access_cycle_safe_all_lenient_1000m",
-  "pct_access_cycle_safe_all_lenient_2000m",
-  "pct_access_cycle_safe_all_lenient_5000m",
-  "avg_cycle_dist_safe_fresh_food_market",
-  "avg_cycle_dist_safe_fresh_food_pooled",
-  "avg_cycle_dist_safe_pt_any",
-  "avg_cycle_dist_safe_pt_frequent",
-  "avg_cycle_dist_safe_public_open_space_any",
-  "avg_cycle_dist_safe_public_open_space_large",
-  "avg_cycle_dist_safe_activity_centre_local",
-  "avg_cycle_dist_safe_activity_centre_complete",
   "pct_access_cycle_lts1_fresh_food_market_500m",
   "pct_access_cycle_lts1_fresh_food_market_1000m",
   "pct_access_cycle_lts1_fresh_food_market_2000m",
@@ -247,6 +181,102 @@
   "avg_cycle_dist_ride_public_open_space_large",
   "avg_cycle_dist_ride_activity_centre_local",
   "avg_cycle_dist_ride_activity_centre_complete",
+  "pct_access_cycle_safe_fresh_food_market_500m",
+  "pct_access_cycle_safe_fresh_food_market_1000m",
+  "pct_access_cycle_safe_fresh_food_market_2000m",
+  "pct_access_cycle_safe_fresh_food_market_5000m",
+  "pct_access_cycle_safe_fresh_food_pooled_500m",
+  "pct_access_cycle_safe_fresh_food_pooled_1000m",
+  "pct_access_cycle_safe_fresh_food_pooled_2000m",
+  "pct_access_cycle_safe_fresh_food_pooled_5000m",
+  "pct_access_cycle_safe_pt_any_500m",
+  "pct_access_cycle_safe_pt_any_1000m",
+  "pct_access_cycle_safe_pt_any_2000m",
+  "pct_access_cycle_safe_pt_any_5000m",
+  "pct_access_cycle_safe_pt_frequent_500m",
+  "pct_access_cycle_safe_pt_frequent_1000m",
+  "pct_access_cycle_safe_pt_frequent_2000m",
+  "pct_access_cycle_safe_pt_frequent_5000m",
+  "pct_access_cycle_safe_public_open_space_any_500m",
+  "pct_access_cycle_safe_public_open_space_any_1000m",
+  "pct_access_cycle_safe_public_open_space_any_2000m",
+  "pct_access_cycle_safe_public_open_space_any_5000m",
+  "pct_access_cycle_safe_public_open_space_large_500m",
+  "pct_access_cycle_safe_public_open_space_large_1000m",
+  "pct_access_cycle_safe_public_open_space_large_2000m",
+  "pct_access_cycle_safe_public_open_space_large_5000m",
+  "pct_access_cycle_safe_activity_centre_local_500m",
+  "pct_access_cycle_safe_activity_centre_local_1000m",
+  "pct_access_cycle_safe_activity_centre_local_2000m",
+  "pct_access_cycle_safe_activity_centre_local_5000m",
+  "pct_access_cycle_safe_activity_centre_complete_500m",
+  "pct_access_cycle_safe_activity_centre_complete_1000m",
+  "pct_access_cycle_safe_activity_centre_complete_2000m",
+  "pct_access_cycle_safe_activity_centre_complete_5000m",
+  "pct_access_cycle_safe_all_strict_500m",
+  "pct_access_cycle_safe_all_strict_1000m",
+  "pct_access_cycle_safe_all_strict_2000m",
+  "pct_access_cycle_safe_all_strict_5000m",
+  "pct_access_cycle_safe_all_lenient_500m",
+  "pct_access_cycle_safe_all_lenient_1000m",
+  "pct_access_cycle_safe_all_lenient_2000m",
+  "pct_access_cycle_safe_all_lenient_5000m",
+  "avg_cycle_dist_safe_fresh_food_market",
+  "avg_cycle_dist_safe_fresh_food_pooled",
+  "avg_cycle_dist_safe_pt_any",
+  "avg_cycle_dist_safe_pt_frequent",
+  "avg_cycle_dist_safe_public_open_space_any",
+  "avg_cycle_dist_safe_public_open_space_large",
+  "avg_cycle_dist_safe_activity_centre_local",
+  "avg_cycle_dist_safe_activity_centre_complete",
+  "pct_access_cycle_fresh_food_market_500m",
+  "pct_access_cycle_fresh_food_market_1000m",
+  "pct_access_cycle_fresh_food_market_2000m",
+  "pct_access_cycle_fresh_food_market_5000m",
+  "pct_access_cycle_fresh_food_pooled_500m",
+  "pct_access_cycle_fresh_food_pooled_1000m",
+  "pct_access_cycle_fresh_food_pooled_2000m",
+  "pct_access_cycle_fresh_food_pooled_5000m",
+  "pct_access_cycle_pt_any_500m",
+  "pct_access_cycle_pt_any_1000m",
+  "pct_access_cycle_pt_any_2000m",
+  "pct_access_cycle_pt_any_5000m",
+  "pct_access_cycle_pt_frequent_500m",
+  "pct_access_cycle_pt_frequent_1000m",
+  "pct_access_cycle_pt_frequent_2000m",
+  "pct_access_cycle_pt_frequent_5000m",
+  "pct_access_cycle_public_open_space_any_500m",
+  "pct_access_cycle_public_open_space_any_1000m",
+  "pct_access_cycle_public_open_space_any_2000m",
+  "pct_access_cycle_public_open_space_any_5000m",
+  "pct_access_cycle_public_open_space_large_500m",
+  "pct_access_cycle_public_open_space_large_1000m",
+  "pct_access_cycle_public_open_space_large_2000m",
+  "pct_access_cycle_public_open_space_large_5000m",
+  "pct_access_cycle_activity_centre_local_500m",
+  "pct_access_cycle_activity_centre_local_1000m",
+  "pct_access_cycle_activity_centre_local_2000m",
+  "pct_access_cycle_activity_centre_local_5000m",
+  "pct_access_cycle_activity_centre_complete_500m",
+  "pct_access_cycle_activity_centre_complete_1000m",
+  "pct_access_cycle_activity_centre_complete_2000m",
+  "pct_access_cycle_activity_centre_complete_5000m",
+  "pct_access_cycle_all_strict_500m",
+  "pct_access_cycle_all_strict_1000m",
+  "pct_access_cycle_all_strict_2000m",
+  "pct_access_cycle_all_strict_5000m",
+  "pct_access_cycle_all_lenient_500m",
+  "pct_access_cycle_all_lenient_1000m",
+  "pct_access_cycle_all_lenient_2000m",
+  "pct_access_cycle_all_lenient_5000m",
+  "avg_cycle_dist_fresh_food_market",
+  "avg_cycle_dist_fresh_food_pooled",
+  "avg_cycle_dist_pt_any",
+  "avg_cycle_dist_pt_frequent",
+  "avg_cycle_dist_public_open_space_any",
+  "avg_cycle_dist_public_open_space_large",
+  "avg_cycle_dist_activity_centre_local",
+  "avg_cycle_dist_activity_centre_complete",
   "pct_access_cycle_dmgap_fresh_food_market_500m",
   "pct_access_cycle_dmgap_fresh_food_market_1000m",
   "pct_access_cycle_dmgap_fresh_food_market_2000m",
@@ -296,764 +326,282 @@
   "pct_access_cycle_dmgap_all_lenient_2000m",
   "pct_access_cycle_dmgap_all_lenient_5000m"
  ],
+ "standard_overrides": {},
+ "custom_indicators": [],
  "region_values": {
-  "pct_access_cycle_fresh_food_market_500m": 94.8,
-  "pct_access_cycle_fresh_food_market_1000m": 98.9,
-  "pct_access_cycle_fresh_food_market_2000m": 99.7,
-  "pct_access_cycle_fresh_food_market_5000m": 99.8,
-  "pct_access_cycle_fresh_food_pooled_500m": 98.2,
-  "pct_access_cycle_fresh_food_pooled_1000m": 99.4,
-  "pct_access_cycle_fresh_food_pooled_2000m": 99.8,
-  "pct_access_cycle_fresh_food_pooled_5000m": 99.9,
-  "pct_access_cycle_pt_any_500m": 75.1,
-  "pct_access_cycle_pt_any_1000m": 94.2,
-  "pct_access_cycle_pt_any_2000m": 99.5,
-  "pct_access_cycle_pt_any_5000m": 99.8,
-  "pct_access_cycle_pt_frequent_500m": 59,
-  "pct_access_cycle_pt_frequent_1000m": 79.9,
-  "pct_access_cycle_pt_frequent_2000m": 94,
-  "pct_access_cycle_pt_frequent_5000m": 99.1,
-  "pct_access_cycle_public_open_space_any_500m": 69.7,
-  "pct_access_cycle_public_open_space_any_1000m": 92.5,
-  "pct_access_cycle_public_open_space_any_2000m": 98.7,
-  "pct_access_cycle_public_open_space_any_5000m": 99.8,
-  "pct_access_cycle_public_open_space_large_500m": 23.8,
-  "pct_access_cycle_public_open_space_large_1000m": 52.7,
-  "pct_access_cycle_public_open_space_large_2000m": 86.9,
-  "pct_access_cycle_public_open_space_large_5000m": 98.9,
-  "pct_access_cycle_activity_centre_local_500m": 84.7,
-  "pct_access_cycle_activity_centre_local_1000m": 95.1,
-  "pct_access_cycle_activity_centre_local_2000m": 99.1,
-  "pct_access_cycle_activity_centre_local_5000m": 99.9,
-  "pct_access_cycle_activity_centre_complete_500m": 37.1,
-  "pct_access_cycle_activity_centre_complete_1000m": 59.7,
-  "pct_access_cycle_activity_centre_complete_2000m": 84.6,
-  "pct_access_cycle_activity_centre_complete_5000m": 98,
-  "pct_access_cycle_all_strict_500m": 14.8,
-  "pct_access_cycle_all_strict_1000m": 44.2,
-  "pct_access_cycle_all_strict_2000m": 83.3,
-  "pct_access_cycle_all_strict_5000m": 98.6,
-  "pct_access_cycle_all_lenient_500m": 55.2,
-  "pct_access_cycle_all_lenient_1000m": 88.3,
-  "pct_access_cycle_all_lenient_2000m": 98.4,
-  "pct_access_cycle_all_lenient_5000m": 99.8,
-  "avg_cycle_dist_fresh_food_market": 186.8,
-  "avg_cycle_dist_fresh_food_pooled": 94.8,
-  "avg_cycle_dist_pt_any": 376.7,
-  "avg_cycle_dist_pt_frequent": 629.8,
-  "avg_cycle_dist_public_open_space_any": 427.9,
-  "avg_cycle_dist_public_open_space_large": 1086.4,
-  "avg_cycle_dist_activity_centre_local": 239.8,
-  "avg_cycle_dist_activity_centre_complete": 999.3,
-  "pct_access_cycle_safe_fresh_food_market_500m": 86.1,
-  "pct_access_cycle_safe_fresh_food_market_1000m": 89.8,
-  "pct_access_cycle_safe_fresh_food_market_2000m": 90.6,
-  "pct_access_cycle_safe_fresh_food_market_5000m": 90.8,
-  "pct_access_cycle_safe_fresh_food_pooled_500m": 93.2,
-  "pct_access_cycle_safe_fresh_food_pooled_1000m": 94.2,
-  "pct_access_cycle_safe_fresh_food_pooled_2000m": 94.6,
-  "pct_access_cycle_safe_fresh_food_pooled_5000m": 94.8,
-  "pct_access_cycle_safe_pt_any_500m": 63.9,
-  "pct_access_cycle_safe_pt_any_1000m": 83,
-  "pct_access_cycle_safe_pt_any_2000m": 89.4,
-  "pct_access_cycle_safe_pt_any_5000m": 90.9,
-  "pct_access_cycle_safe_pt_frequent_500m": 48.1,
-  "pct_access_cycle_safe_pt_frequent_1000m": 66.7,
-  "pct_access_cycle_safe_pt_frequent_2000m": 80.1,
-  "pct_access_cycle_safe_pt_frequent_5000m": 86.5,
-  "pct_access_cycle_safe_public_open_space_any_500m": 59.4,
-  "pct_access_cycle_safe_public_open_space_any_1000m": 79.5,
-  "pct_access_cycle_safe_public_open_space_any_2000m": 85.4,
-  "pct_access_cycle_safe_public_open_space_any_5000m": 87.2,
-  "pct_access_cycle_safe_public_open_space_large_500m": 18.8,
-  "pct_access_cycle_safe_public_open_space_large_1000m": 37.8,
-  "pct_access_cycle_safe_public_open_space_large_2000m": 62.3,
-  "pct_access_cycle_safe_public_open_space_large_5000m": 77.4,
-  "pct_access_cycle_safe_activity_centre_local_500m": 80.7,
-  "pct_access_cycle_safe_activity_centre_local_1000m": 89.3,
-  "pct_access_cycle_safe_activity_centre_local_2000m": 93.4,
-  "pct_access_cycle_safe_activity_centre_local_5000m": 94.8,
-  "pct_access_cycle_safe_activity_centre_complete_500m": 32.9,
-  "pct_access_cycle_safe_activity_centre_complete_1000m": 49.7,
-  "pct_access_cycle_safe_activity_centre_complete_2000m": 68.1,
-  "pct_access_cycle_safe_activity_centre_complete_5000m": 80.2,
-  "pct_access_cycle_safe_all_strict_500m": 9.7,
-  "pct_access_cycle_safe_all_strict_1000m": 28.5,
-  "pct_access_cycle_safe_all_strict_2000m": 56.4,
-  "pct_access_cycle_safe_all_strict_5000m": 74.4,
-  "pct_access_cycle_safe_all_lenient_500m": 41.2,
-  "pct_access_cycle_safe_all_lenient_1000m": 70.8,
-  "pct_access_cycle_safe_all_lenient_2000m": 81.1,
-  "pct_access_cycle_safe_all_lenient_5000m": 84.2,
-  "avg_cycle_dist_safe_fresh_food_market": 193.9,
-  "avg_cycle_dist_safe_fresh_food_pooled": 97.4,
-  "avg_cycle_dist_safe_pt_any": 451.4,
-  "avg_cycle_dist_safe_pt_frequent": 720.8,
-  "avg_cycle_dist_safe_public_open_space_any": 478.2,
-  "avg_cycle_dist_safe_public_open_space_large": 1297.4,
-  "avg_cycle_dist_safe_activity_centre_local": 259.9,
-  "avg_cycle_dist_safe_activity_centre_complete": 1052.4,
-  "pct_access_cycle_lts1_fresh_food_market_500m": 42.1,
-  "pct_access_cycle_lts1_fresh_food_market_1000m": 43.4,
+  "pct_access_cycle_lts1_fresh_food_market_500m": 41.8,
+  "pct_access_cycle_lts1_fresh_food_market_1000m": 43.2,
   "pct_access_cycle_lts1_fresh_food_market_2000m": 43.9,
   "pct_access_cycle_lts1_fresh_food_market_5000m": 44.1,
-  "pct_access_cycle_lts1_fresh_food_pooled_500m": 74,
+  "pct_access_cycle_lts1_fresh_food_pooled_500m": 73.9,
   "pct_access_cycle_lts1_fresh_food_pooled_1000m": 74.7,
-  "pct_access_cycle_lts1_fresh_food_pooled_2000m": 75,
-  "pct_access_cycle_lts1_fresh_food_pooled_5000m": 75,
-  "pct_access_cycle_lts1_pt_any_500m": 20.3,
-  "pct_access_cycle_lts1_pt_any_1000m": 22,
-  "pct_access_cycle_lts1_pt_any_2000m": 23,
+  "pct_access_cycle_lts1_fresh_food_pooled_2000m": 74.9,
+  "pct_access_cycle_lts1_fresh_food_pooled_5000m": 75.0,
+  "pct_access_cycle_lts1_pt_any_500m": 20.1,
+  "pct_access_cycle_lts1_pt_any_1000m": 21.9,
+  "pct_access_cycle_lts1_pt_any_2000m": 23.0,
   "pct_access_cycle_lts1_pt_any_5000m": 23.2,
-  "pct_access_cycle_lts1_pt_frequent_500m": 14.8,
-  "pct_access_cycle_lts1_pt_frequent_1000m": 16.2,
-  "pct_access_cycle_lts1_pt_frequent_2000m": 17.2,
+  "pct_access_cycle_lts1_pt_frequent_500m": 14.6,
+  "pct_access_cycle_lts1_pt_frequent_1000m": 16.1,
+  "pct_access_cycle_lts1_pt_frequent_2000m": 17.1,
   "pct_access_cycle_lts1_pt_frequent_5000m": 17.3,
-  "pct_access_cycle_lts1_public_open_space_any_500m": 18.7,
-  "pct_access_cycle_lts1_public_open_space_any_1000m": 20.3,
-  "pct_access_cycle_lts1_public_open_space_any_2000m": 21,
+  "pct_access_cycle_lts1_public_open_space_any_500m": 18.4,
+  "pct_access_cycle_lts1_public_open_space_any_1000m": 20.0,
+  "pct_access_cycle_lts1_public_open_space_any_2000m": 20.8,
   "pct_access_cycle_lts1_public_open_space_any_5000m": 21.4,
-  "pct_access_cycle_lts1_public_open_space_large_500m": 4.9,
-  "pct_access_cycle_lts1_public_open_space_large_1000m": 6,
-  "pct_access_cycle_lts1_public_open_space_large_2000m": 7.4,
-  "pct_access_cycle_lts1_public_open_space_large_5000m": 8.4,
+  "pct_access_cycle_lts1_public_open_space_large_500m": 4.8,
+  "pct_access_cycle_lts1_public_open_space_large_1000m": 5.9,
+  "pct_access_cycle_lts1_public_open_space_large_2000m": 7.1,
+  "pct_access_cycle_lts1_public_open_space_large_5000m": 8.3,
   "pct_access_cycle_lts1_activity_centre_local_500m": 58.2,
-  "pct_access_cycle_lts1_activity_centre_local_1000m": 59,
-  "pct_access_cycle_lts1_activity_centre_local_2000m": 59.4,
+  "pct_access_cycle_lts1_activity_centre_local_1000m": 59.0,
+  "pct_access_cycle_lts1_activity_centre_local_2000m": 59.3,
   "pct_access_cycle_lts1_activity_centre_local_5000m": 59.4,
-  "pct_access_cycle_lts1_activity_centre_complete_500m": 17.2,
-  "pct_access_cycle_lts1_activity_centre_complete_1000m": 18.1,
-  "pct_access_cycle_lts1_activity_centre_complete_2000m": 18.9,
+  "pct_access_cycle_lts1_activity_centre_complete_500m": 17.0,
+  "pct_access_cycle_lts1_activity_centre_complete_1000m": 17.9,
+  "pct_access_cycle_lts1_activity_centre_complete_2000m": 18.7,
   "pct_access_cycle_lts1_activity_centre_complete_5000m": 19.1,
-  "pct_access_cycle_lts1_all_strict_500m": 0.7,
-  "pct_access_cycle_lts1_all_strict_1000m": 1.7,
-  "pct_access_cycle_lts1_all_strict_2000m": 2.9,
-  "pct_access_cycle_lts1_all_strict_5000m": 3.8,
-  "pct_access_cycle_lts1_all_lenient_500m": 5.6,
-  "pct_access_cycle_lts1_all_lenient_1000m": 7.7,
-  "pct_access_cycle_lts1_all_lenient_2000m": 8.9,
+  "pct_access_cycle_lts1_all_strict_500m": 0.6,
+  "pct_access_cycle_lts1_all_strict_1000m": 1.5,
+  "pct_access_cycle_lts1_all_strict_2000m": 2.6,
+  "pct_access_cycle_lts1_all_strict_5000m": 3.7,
+  "pct_access_cycle_lts1_all_lenient_500m": 5.2,
+  "pct_access_cycle_lts1_all_lenient_1000m": 7.4,
+  "pct_access_cycle_lts1_all_lenient_2000m": 8.8,
   "pct_access_cycle_lts1_all_lenient_5000m": 9.5,
-  "avg_cycle_dist_lts1_fresh_food_market": 149.7,
-  "avg_cycle_dist_lts1_fresh_food_pooled": 82,
-  "avg_cycle_dist_lts1_pt_any": 231.1,
-  "avg_cycle_dist_lts1_pt_frequent": 260.4,
-  "avg_cycle_dist_lts1_public_open_space_any": 248.5,
-  "avg_cycle_dist_lts1_public_open_space_large": 756.1,
-  "avg_cycle_dist_lts1_activity_centre_local": 76.6,
-  "avg_cycle_dist_lts1_activity_centre_complete": 243.3,
-  "pct_access_cycle_ride_fresh_food_market_500m": 84.3,
-  "pct_access_cycle_ride_fresh_food_market_1000m": 87.4,
-  "pct_access_cycle_ride_fresh_food_market_2000m": 87.9,
-  "pct_access_cycle_ride_fresh_food_market_5000m": 88.1,
-  "pct_access_cycle_ride_fresh_food_pooled_500m": 91.6,
-  "pct_access_cycle_ride_fresh_food_pooled_1000m": 92.4,
-  "pct_access_cycle_ride_fresh_food_pooled_2000m": 92.6,
-  "pct_access_cycle_ride_fresh_food_pooled_5000m": 92.8,
-  "pct_access_cycle_ride_pt_any_500m": 62.1,
-  "pct_access_cycle_ride_pt_any_1000m": 80.3,
-  "pct_access_cycle_ride_pt_any_2000m": 86.3,
-  "pct_access_cycle_ride_pt_any_5000m": 87.9,
-  "pct_access_cycle_ride_pt_frequent_500m": 46.3,
-  "pct_access_cycle_ride_pt_frequent_1000m": 64,
-  "pct_access_cycle_ride_pt_frequent_2000m": 76.5,
-  "pct_access_cycle_ride_pt_frequent_5000m": 82.5,
-  "pct_access_cycle_ride_public_open_space_any_500m": 57.6,
-  "pct_access_cycle_ride_public_open_space_any_1000m": 77.3,
-  "pct_access_cycle_ride_public_open_space_any_2000m": 83.2,
-  "pct_access_cycle_ride_public_open_space_any_5000m": 85,
-  "pct_access_cycle_ride_public_open_space_large_500m": 18,
-  "pct_access_cycle_ride_public_open_space_large_1000m": 35.7,
-  "pct_access_cycle_ride_public_open_space_large_2000m": 58.3,
-  "pct_access_cycle_ride_public_open_space_large_5000m": 73.4,
-  "pct_access_cycle_ride_activity_centre_local_500m": 80.3,
-  "pct_access_cycle_ride_activity_centre_local_1000m": 88.5,
-  "pct_access_cycle_ride_activity_centre_local_2000m": 92.4,
-  "pct_access_cycle_ride_activity_centre_local_5000m": 93.7,
-  "pct_access_cycle_ride_activity_centre_complete_500m": 32.3,
-  "pct_access_cycle_ride_activity_centre_complete_1000m": 48.1,
-  "pct_access_cycle_ride_activity_centre_complete_2000m": 65.1,
-  "pct_access_cycle_ride_activity_centre_complete_5000m": 76.4,
-  "pct_access_cycle_ride_all_strict_500m": 9,
-  "pct_access_cycle_ride_all_strict_1000m": 26.4,
-  "pct_access_cycle_ride_all_strict_2000m": 52,
-  "pct_access_cycle_ride_all_strict_5000m": 69.8,
-  "pct_access_cycle_ride_all_lenient_500m": 39.1,
-  "pct_access_cycle_ride_all_lenient_1000m": 67.5,
-  "pct_access_cycle_ride_all_lenient_2000m": 77.4,
-  "pct_access_cycle_ride_all_lenient_5000m": 80.6,
-  "avg_cycle_dist_ride_fresh_food_market": 183.2,
-  "avg_cycle_dist_ride_fresh_food_pooled": 91.2,
-  "avg_cycle_dist_ride_pt_any": 453.5,
-  "avg_cycle_dist_ride_pt_frequent": 715.5,
-  "avg_cycle_dist_ride_public_open_space_any": 477.5,
-  "avg_cycle_dist_ride_public_open_space_large": 1326.9,
-  "avg_cycle_dist_ride_activity_centre_local": 254.6,
-  "avg_cycle_dist_ride_activity_centre_complete": 1024.5,
-  "pct_access_cycle_dmgap_fresh_food_market_500m": 1.8,
-  "pct_access_cycle_dmgap_fresh_food_market_1000m": 2.4,
-  "pct_access_cycle_dmgap_fresh_food_market_2000m": 2.7,
-  "pct_access_cycle_dmgap_fresh_food_market_5000m": 2.8,
-  "avg_cycle_extra_dmgap_fresh_food_market": 2.1,
-  "pct_access_cycle_dmgap_fresh_food_pooled_500m": 1.6,
-  "pct_access_cycle_dmgap_fresh_food_pooled_1000m": 1.8,
-  "pct_access_cycle_dmgap_fresh_food_pooled_2000m": 2,
-  "pct_access_cycle_dmgap_fresh_food_pooled_5000m": 2,
-  "avg_cycle_extra_dmgap_fresh_food_pooled": 1.3,
-  "pct_access_cycle_dmgap_pt_any_500m": 1.8,
-  "pct_access_cycle_dmgap_pt_any_1000m": 2.7,
-  "pct_access_cycle_dmgap_pt_any_2000m": 3.1,
-  "pct_access_cycle_dmgap_pt_any_5000m": 2.9,
-  "avg_cycle_extra_dmgap_pt_any": 16.8,
-  "pct_access_cycle_dmgap_pt_frequent_500m": 1.8,
-  "pct_access_cycle_dmgap_pt_frequent_1000m": 2.7,
-  "pct_access_cycle_dmgap_pt_frequent_2000m": 3.6,
-  "pct_access_cycle_dmgap_pt_frequent_5000m": 4,
-  "avg_cycle_extra_dmgap_pt_frequent": 31.4,
-  "pct_access_cycle_dmgap_public_open_space_any_500m": 1.8,
-  "pct_access_cycle_dmgap_public_open_space_any_1000m": 2.1,
-  "pct_access_cycle_dmgap_public_open_space_any_2000m": 2.2,
-  "pct_access_cycle_dmgap_public_open_space_any_5000m": 2.3,
-  "avg_cycle_extra_dmgap_public_open_space_any": 9.3,
-  "pct_access_cycle_dmgap_public_open_space_large_500m": 0.8,
-  "pct_access_cycle_dmgap_public_open_space_large_1000m": 2.1,
-  "pct_access_cycle_dmgap_public_open_space_large_2000m": 4,
-  "pct_access_cycle_dmgap_public_open_space_large_5000m": 4,
-  "avg_cycle_extra_dmgap_public_open_space_large": 58.9,
-  "pct_access_cycle_dmgap_activity_centre_local_500m": 0.4,
-  "pct_access_cycle_dmgap_activity_centre_local_1000m": 0.8,
-  "pct_access_cycle_dmgap_activity_centre_local_2000m": 1,
-  "pct_access_cycle_dmgap_activity_centre_local_5000m": 1,
-  "avg_cycle_extra_dmgap_activity_centre_local": 1.1,
-  "pct_access_cycle_dmgap_activity_centre_complete_500m": 0.6,
-  "pct_access_cycle_dmgap_activity_centre_complete_1000m": 1.6,
-  "pct_access_cycle_dmgap_activity_centre_complete_2000m": 3,
-  "pct_access_cycle_dmgap_activity_centre_complete_5000m": 3.8,
-  "avg_cycle_extra_dmgap_activity_centre_complete": 24.5,
-  "pct_access_cycle_dmgap_all_strict_500m": 0.7,
-  "pct_access_cycle_dmgap_all_strict_1000m": 2.2,
-  "pct_access_cycle_dmgap_all_strict_2000m": 4.4,
-  "pct_access_cycle_dmgap_all_strict_5000m": 4.7,
-  "pct_access_cycle_dmgap_all_lenient_500m": 2.1,
-  "pct_access_cycle_dmgap_all_lenient_1000m": 3.3,
-  "pct_access_cycle_dmgap_all_lenient_2000m": 3.8,
-  "pct_access_cycle_dmgap_all_lenient_5000m": 3.6
+  "avg_cycle_dist_lts1_fresh_food_market": 156.7,
+  "avg_cycle_dist_lts1_fresh_food_pooled": 83.2,
+  "avg_cycle_dist_lts1_pt_any": 242.0,
+  "avg_cycle_dist_lts1_pt_frequent": 278.9,
+  "avg_cycle_dist_lts1_public_open_space_any": 272.6,
+  "avg_cycle_dist_lts1_public_open_space_large": 824.7,
+  "avg_cycle_dist_lts1_activity_centre_local": 78.8,
+  "avg_cycle_dist_lts1_activity_centre_complete": 268.1,
+  "pct_access_cycle_ride_fresh_food_market_500m": 82.1,
+  "pct_access_cycle_ride_fresh_food_market_1000m": 85.8,
+  "pct_access_cycle_ride_fresh_food_market_2000m": 86.4,
+  "pct_access_cycle_ride_fresh_food_market_5000m": 86.5,
+  "pct_access_cycle_ride_fresh_food_pooled_500m": 90.8,
+  "pct_access_cycle_ride_fresh_food_pooled_1000m": 91.6,
+  "pct_access_cycle_ride_fresh_food_pooled_2000m": 91.9,
+  "pct_access_cycle_ride_fresh_food_pooled_5000m": 92.0,
+  "pct_access_cycle_ride_pt_any_500m": 58.8,
+  "pct_access_cycle_ride_pt_any_1000m": 77.9,
+  "pct_access_cycle_ride_pt_any_2000m": 84.3,
+  "pct_access_cycle_ride_pt_any_5000m": 86.2,
+  "pct_access_cycle_ride_pt_frequent_500m": 42.8,
+  "pct_access_cycle_ride_pt_frequent_1000m": 61.5,
+  "pct_access_cycle_ride_pt_frequent_2000m": 74.2,
+  "pct_access_cycle_ride_pt_frequent_5000m": 79.9,
+  "pct_access_cycle_ride_public_open_space_any_500m": 53.7,
+  "pct_access_cycle_ride_public_open_space_any_1000m": 74.4,
+  "pct_access_cycle_ride_public_open_space_any_2000m": 81.4,
+  "pct_access_cycle_ride_public_open_space_any_5000m": 83.2,
+  "pct_access_cycle_ride_public_open_space_large_500m": 16.3,
+  "pct_access_cycle_ride_public_open_space_large_1000m": 32.2,
+  "pct_access_cycle_ride_public_open_space_large_2000m": 54.0,
+  "pct_access_cycle_ride_public_open_space_large_5000m": 69.7,
+  "pct_access_cycle_ride_activity_centre_local_500m": 79.5,
+  "pct_access_cycle_ride_activity_centre_local_1000m": 87.7,
+  "pct_access_cycle_ride_activity_centre_local_2000m": 91.5,
+  "pct_access_cycle_ride_activity_centre_local_5000m": 93.3,
+  "pct_access_cycle_ride_activity_centre_complete_500m": 30.3,
+  "pct_access_cycle_ride_activity_centre_complete_1000m": 45.1,
+  "pct_access_cycle_ride_activity_centre_complete_2000m": 61.6,
+  "pct_access_cycle_ride_activity_centre_complete_5000m": 73.6,
+  "pct_access_cycle_ride_all_strict_500m": 7.0,
+  "pct_access_cycle_ride_all_strict_1000m": 22.5,
+  "pct_access_cycle_ride_all_strict_2000m": 47.2,
+  "pct_access_cycle_ride_all_strict_5000m": 64.9,
+  "pct_access_cycle_ride_all_lenient_500m": 34.1,
+  "pct_access_cycle_ride_all_lenient_1000m": 63.4,
+  "pct_access_cycle_ride_all_lenient_2000m": 74.5,
+  "pct_access_cycle_ride_all_lenient_5000m": 78.0,
+  "avg_cycle_dist_ride_fresh_food_market": 186.4,
+  "avg_cycle_dist_ride_fresh_food_pooled": 91.0,
+  "avg_cycle_dist_ride_pt_any": 477.4,
+  "avg_cycle_dist_ride_pt_frequent": 730.8,
+  "avg_cycle_dist_ride_public_open_space_any": 504.6,
+  "avg_cycle_dist_ride_public_open_space_large": 1393.9,
+  "avg_cycle_dist_ride_activity_centre_local": 268.8,
+  "avg_cycle_dist_ride_activity_centre_complete": 1070.1,
+  "pct_access_cycle_safe_fresh_food_market_500m": 85.0,
+  "pct_access_cycle_safe_fresh_food_market_1000m": 89.6,
+  "pct_access_cycle_safe_fresh_food_market_2000m": 90.6,
+  "pct_access_cycle_safe_fresh_food_market_5000m": 90.8,
+  "pct_access_cycle_safe_fresh_food_pooled_500m": 92.9,
+  "pct_access_cycle_safe_fresh_food_pooled_1000m": 94.1,
+  "pct_access_cycle_safe_fresh_food_pooled_2000m": 94.6,
+  "pct_access_cycle_safe_fresh_food_pooled_5000m": 94.8,
+  "pct_access_cycle_safe_pt_any_500m": 61.8,
+  "pct_access_cycle_safe_pt_any_1000m": 82.1,
+  "pct_access_cycle_safe_pt_any_2000m": 89.2,
+  "pct_access_cycle_safe_pt_any_5000m": 90.9,
+  "pct_access_cycle_safe_pt_frequent_500m": 45.9,
+  "pct_access_cycle_safe_pt_frequent_1000m": 65.7,
+  "pct_access_cycle_safe_pt_frequent_2000m": 79.6,
+  "pct_access_cycle_safe_pt_frequent_5000m": 86.4,
+  "pct_access_cycle_safe_public_open_space_any_500m": 56.6,
+  "pct_access_cycle_safe_public_open_space_any_1000m": 78.3,
+  "pct_access_cycle_safe_public_open_space_any_2000m": 85.3,
+  "pct_access_cycle_safe_public_open_space_any_5000m": 87.2,
+  "pct_access_cycle_safe_public_open_space_large_500m": 17.5,
+  "pct_access_cycle_safe_public_open_space_large_1000m": 35.3,
+  "pct_access_cycle_safe_public_open_space_large_2000m": 60.5,
+  "pct_access_cycle_safe_public_open_space_large_5000m": 77.2,
+  "pct_access_cycle_safe_activity_centre_local_500m": 80.2,
+  "pct_access_cycle_safe_activity_centre_local_1000m": 88.9,
+  "pct_access_cycle_safe_activity_centre_local_2000m": 93.3,
+  "pct_access_cycle_safe_activity_centre_local_5000m": 94.8,
+  "pct_access_cycle_safe_activity_centre_complete_500m": 31.4,
+  "pct_access_cycle_safe_activity_centre_complete_1000m": 47.7,
+  "pct_access_cycle_safe_activity_centre_complete_2000m": 66.5,
+  "pct_access_cycle_safe_activity_centre_complete_5000m": 80.1,
+  "pct_access_cycle_safe_all_strict_500m": 8.1,
+  "pct_access_cycle_safe_all_strict_1000m": 25.9,
+  "pct_access_cycle_safe_all_strict_2000m": 54.4,
+  "pct_access_cycle_safe_all_strict_5000m": 74.2,
+  "pct_access_cycle_safe_all_lenient_500m": 37.5,
+  "pct_access_cycle_safe_all_lenient_1000m": 69.0,
+  "pct_access_cycle_safe_all_lenient_2000m": 80.8,
+  "pct_access_cycle_safe_all_lenient_5000m": 84.1,
+  "avg_cycle_dist_safe_fresh_food_market": 204.9,
+  "avg_cycle_dist_safe_fresh_food_pooled": 101.3,
+  "avg_cycle_dist_safe_pt_any": 473.5,
+  "avg_cycle_dist_safe_pt_frequent": 753.6,
+  "avg_cycle_dist_safe_public_open_space_any": 503.6,
+  "avg_cycle_dist_safe_public_open_space_large": 1369.1,
+  "avg_cycle_dist_safe_activity_centre_local": 268.7,
+  "avg_cycle_dist_safe_activity_centre_complete": 1107.8,
+  "pct_access_cycle_fresh_food_market_500m": 93.6,
+  "pct_access_cycle_fresh_food_market_1000m": 98.7,
+  "pct_access_cycle_fresh_food_market_2000m": 99.7,
+  "pct_access_cycle_fresh_food_market_5000m": 99.8,
+  "pct_access_cycle_fresh_food_pooled_500m": 97.9,
+  "pct_access_cycle_fresh_food_pooled_1000m": 99.3,
+  "pct_access_cycle_fresh_food_pooled_2000m": 99.8,
+  "pct_access_cycle_fresh_food_pooled_5000m": 99.9,
+  "pct_access_cycle_pt_any_500m": 72.9,
+  "pct_access_cycle_pt_any_1000m": 93.6,
+  "pct_access_cycle_pt_any_2000m": 99.5,
+  "pct_access_cycle_pt_any_5000m": 99.8,
+  "pct_access_cycle_pt_frequent_500m": 56.4,
+  "pct_access_cycle_pt_frequent_1000m": 79.0,
+  "pct_access_cycle_pt_frequent_2000m": 93.6,
+  "pct_access_cycle_pt_frequent_5000m": 99.1,
+  "pct_access_cycle_public_open_space_any_500m": 66.6,
+  "pct_access_cycle_public_open_space_any_1000m": 91.8,
+  "pct_access_cycle_public_open_space_any_2000m": 98.6,
+  "pct_access_cycle_public_open_space_any_5000m": 99.8,
+  "pct_access_cycle_public_open_space_large_500m": 21.8,
+  "pct_access_cycle_public_open_space_large_1000m": 49.2,
+  "pct_access_cycle_public_open_space_large_2000m": 85.3,
+  "pct_access_cycle_public_open_space_large_5000m": 98.9,
+  "pct_access_cycle_activity_centre_local_500m": 84.0,
+  "pct_access_cycle_activity_centre_local_1000m": 94.8,
+  "pct_access_cycle_activity_centre_local_2000m": 99.1,
+  "pct_access_cycle_activity_centre_local_5000m": 99.9,
+  "pct_access_cycle_activity_centre_complete_500m": 35.2,
+  "pct_access_cycle_activity_centre_complete_1000m": 57.5,
+  "pct_access_cycle_activity_centre_complete_2000m": 83.3,
+  "pct_access_cycle_activity_centre_complete_5000m": 97.9,
+  "pct_access_cycle_all_strict_500m": 12.4,
+  "pct_access_cycle_all_strict_1000m": 40.3,
+  "pct_access_cycle_all_strict_2000m": 81.5,
+  "pct_access_cycle_all_strict_5000m": 98.6,
+  "pct_access_cycle_all_lenient_500m": 50.9,
+  "pct_access_cycle_all_lenient_1000m": 87.1,
+  "pct_access_cycle_all_lenient_2000m": 98.3,
+  "pct_access_cycle_all_lenient_5000m": 99.8,
+  "avg_cycle_dist_fresh_food_market": 198.2,
+  "avg_cycle_dist_fresh_food_pooled": 99.5,
+  "avg_cycle_dist_pt_any": 395.8,
+  "avg_cycle_dist_pt_frequent": 656.7,
+  "avg_cycle_dist_public_open_space_any": 449.9,
+  "avg_cycle_dist_public_open_space_large": 1143.0,
+  "avg_cycle_dist_activity_centre_local": 247.6,
+  "avg_cycle_dist_activity_centre_complete": 1040.9,
+  "pct_access_cycle_dmgap_fresh_food_market_500m": 2.8,
+  "pct_access_cycle_dmgap_fresh_food_market_1000m": 3.8,
+  "pct_access_cycle_dmgap_fresh_food_market_2000m": 4.2,
+  "pct_access_cycle_dmgap_fresh_food_market_5000m": 4.3,
+  "avg_cycle_extra_dmgap_fresh_food_market": 6.4,
+  "pct_access_cycle_dmgap_fresh_food_pooled_500m": 2.1,
+  "pct_access_cycle_dmgap_fresh_food_pooled_1000m": 2.5,
+  "pct_access_cycle_dmgap_fresh_food_pooled_2000m": 2.7,
+  "pct_access_cycle_dmgap_fresh_food_pooled_5000m": 2.8,
+  "avg_cycle_extra_dmgap_fresh_food_pooled": 2.9,
+  "pct_access_cycle_dmgap_pt_any_500m": 3.0,
+  "pct_access_cycle_dmgap_pt_any_1000m": 4.2,
+  "pct_access_cycle_dmgap_pt_any_2000m": 4.8,
+  "pct_access_cycle_dmgap_pt_any_5000m": 4.6,
+  "avg_cycle_extra_dmgap_pt_any": 28.1,
+  "pct_access_cycle_dmgap_pt_frequent_500m": 3.1,
+  "pct_access_cycle_dmgap_pt_frequent_1000m": 4.3,
+  "pct_access_cycle_dmgap_pt_frequent_2000m": 5.4,
+  "pct_access_cycle_dmgap_pt_frequent_5000m": 6.6,
+  "avg_cycle_extra_dmgap_pt_frequent": 48.4,
+  "pct_access_cycle_dmgap_public_open_space_any_500m": 3.0,
+  "pct_access_cycle_dmgap_public_open_space_any_1000m": 3.9,
+  "pct_access_cycle_dmgap_public_open_space_any_2000m": 3.9,
+  "pct_access_cycle_dmgap_public_open_space_any_5000m": 4.0,
+  "avg_cycle_extra_dmgap_public_open_space_any": 23.4,
+  "pct_access_cycle_dmgap_public_open_space_large_500m": 1.2,
+  "pct_access_cycle_dmgap_public_open_space_large_1000m": 3.1,
+  "pct_access_cycle_dmgap_public_open_space_large_2000m": 6.5,
+  "pct_access_cycle_dmgap_public_open_space_large_5000m": 7.5,
+  "avg_cycle_extra_dmgap_public_open_space_large": 91.4,
+  "pct_access_cycle_dmgap_activity_centre_local_500m": 0.7,
+  "pct_access_cycle_dmgap_activity_centre_local_1000m": 1.2,
+  "pct_access_cycle_dmgap_activity_centre_local_2000m": 1.9,
+  "pct_access_cycle_dmgap_activity_centre_local_5000m": 1.5,
+  "avg_cycle_extra_dmgap_activity_centre_local": 10.6,
+  "pct_access_cycle_dmgap_activity_centre_complete_500m": 1.1,
+  "pct_access_cycle_dmgap_activity_centre_complete_1000m": 2.6,
+  "pct_access_cycle_dmgap_activity_centre_complete_2000m": 4.9,
+  "pct_access_cycle_dmgap_activity_centre_complete_5000m": 6.5,
+  "avg_cycle_extra_dmgap_activity_centre_complete": 46.5,
+  "pct_access_cycle_dmgap_all_strict_500m": 1.1,
+  "pct_access_cycle_dmgap_all_strict_1000m": 3.4,
+  "pct_access_cycle_dmgap_all_strict_2000m": 7.3,
+  "pct_access_cycle_dmgap_all_strict_5000m": 9.3,
+  "pct_access_cycle_dmgap_all_lenient_500m": 3.5,
+  "pct_access_cycle_dmgap_all_lenient_1000m": 5.7,
+  "pct_access_cycle_dmgap_all_lenient_2000m": 6.3,
+  "pct_access_cycle_dmgap_all_lenient_5000m": 6.2
  },
  "distributions": {
-  "fresh_food_market": {
-   "iso": [
-    95.5,
-    3.7,
-    0.7,
-    0.1,
-    0.1
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     95.3,
-     3.8,
-     0.6,
-     0.2,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "p25": 79,
-    "p50": 139,
-    "p75": 231
-   }
-  },
-  "fresh_food_pooled": {
-   "iso": [
-    98.5,
-    1.1,
-    0.4,
-    0,
-    0.1
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     98.4,
-     1.2,
-     0.3,
-     0.1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "p25": 38,
-    "p50": 61,
-    "p75": 105
-   }
-  },
-  "pt_any": {
-   "iso": [
-    75.9,
-    18.5,
-    5.1,
-    0.3,
-    0.1
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     75.5,
-     18.9,
-     4.4,
-     0.9,
-     0.3,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "p25": 154,
-    "p50": 280,
-    "p75": 494
-   }
-  },
-  "pt_frequent": {
-   "iso": [
-    59.6,
-    20.6,
-    13.9,
-    5.1,
-    0.8
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     59.6,
-     21,
-     9.5,
-     4.7,
-     2.5,
-     1.4,
-     0.6,
-     0.3,
-     0.2,
-     0.2
-    ],
-    "p25": 197,
-    "p50": 386,
-    "p75": 813
-   }
-  },
-  "public_open_space_any": {
-   "iso": [
-    70.6,
-    22.3,
-    6,
-    1.1,
-    0.1
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     70,
-     22.8,
-     4.5,
-     1.6,
-     0.7,
-     0.2,
-     0.1,
-     0,
-     0,
-     0
-    ],
-    "p25": 169,
-    "p50": 329,
-    "p75": 560
-   }
-  },
-  "public_open_space_large": {
-   "iso": [
-    24.1,
-    29.1,
-    33.9,
-    11.9,
-    1
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     23.8,
-     29.5,
-     22.3,
-     12.2,
-     6.9,
-     3.2,
-     1.2,
-     0.3,
-     0.2,
-     0.3
-    ],
-    "p25": 519,
-    "p50": 941,
-    "p75": 1484
-   }
-  },
-  "activity_centre_local": {
-   "iso": [
-    85.2,
-    10.2,
-    3.8,
-    0.7,
-    0.1
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     84.9,
-     10.4,
-     2.9,
-     1.1,
-     0.4,
-     0.2,
-     0.1,
-     0.1,
-     0,
-     0
-    ],
-    "p25": 24,
-    "p50": 72,
-    "p75": 299
-   }
-  },
-  "activity_centre_complete": {
-   "iso": [
-    37.4,
-    22.6,
-    24.8,
-    13.3,
-    1.9
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     37.8,
-     23.1,
-     15.7,
-     9.7,
-     6,
-     3.1,
-     1.8,
-     1.1,
-     0.9,
-     0.8
-    ],
-    "p25": 262,
-    "p50": 748,
-    "p75": 1440
-   }
-  },
-  "all_strict": {
-   "iso": [
-    15,
-    29.7,
-    38.9,
-    15.1,
-    1.3
-   ]
-  },
-  "all_lenient": {
-   "iso": [
-    56.1,
-    32.6,
-    9.8,
-    1.3,
-    0.1
-   ]
-  },
-  "safe_fresh_food_market": {
-   "iso": [
-    87.9,
-    3.6,
-    0.8,
-    0.3,
-    7.4
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     94.7,
-     4.1,
-     0.7,
-     0.2,
-     0.1,
-     0.1,
-     0,
-     0,
-     0,
-     0
-    ],
-    "p25": 77,
-    "p50": 138,
-    "p75": 233
-   }
-  },
-  "safe_fresh_food_pooled": {
-   "iso": [
-    94.8,
-    1,
-    0.4,
-    0.2,
-    3.7
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     98.4,
-     1.1,
-     0.3,
-     0.1,
-     0.1,
-     0.1,
-     0,
-     0,
-     0,
-     0
-    ],
-    "p25": 37,
-    "p50": 59,
-    "p75": 103
-   }
-  },
-  "safe_pt_any": {
-   "iso": [
-    65.6,
-    19.2,
-    6.4,
-    1.5,
-    7.4
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     70.2,
-     21.1,
-     5.4,
-     1.7,
-     0.9,
-     0.2,
-     0.2,
-     0.1,
-     0.1,
-     0.1
-    ],
-    "p25": 170,
-    "p50": 314,
-    "p75": 564
-   }
-  },
-  "safe_pt_frequent": {
-   "iso": [
-    49.4,
-    18.7,
-    13.6,
-    6.4,
-    11.9
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     55.3,
-     21.5,
-     10.2,
-     5.5,
-     3.1,
-     2,
-     1.1,
-     0.6,
-     0.4,
-     0.3
-    ],
-    "p25": 216,
-    "p50": 433,
-    "p75": 937
-   }
-  },
-  "safe_public_open_space_any": {
-   "iso": [
-    60.8,
-    20.3,
-    6,
-    1.8,
-    11.2
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     67.5,
-     23.4,
-     5.1,
-     1.8,
-     0.7,
-     0.4,
-     0.3,
-     0.3,
-     0.2,
-     0.3
-    ],
-    "p25": 165,
-    "p50": 339,
-    "p75": 597
-   }
-  },
-  "safe_public_open_space_large": {
-   "iso": [
-    19.2,
-    19.1,
-    25,
-    15.5,
-    21.2
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     23.4,
-     24.5,
-     19.5,
-     12.4,
-     7.4,
-     4.5,
-     3.1,
-     2.4,
-     1.5,
-     1.2
-    ],
-    "p25": 531,
-    "p50": 1044,
-    "p75": 1777
-   }
-  },
-  "safe_activity_centre_local": {
-   "iso": [
-    81.6,
-    8.6,
-    4.1,
-    1.4,
-    4.4
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     84.7,
-     9.4,
-     3,
-     1.5,
-     0.5,
-     0.4,
-     0.3,
-     0.2,
-     0.1,
-     0.1
-    ],
-    "p25": 24,
-    "p50": 66,
-    "p75": 288
-   }
-  },
-  "safe_activity_centre_complete": {
-   "iso": [
-    33.4,
-    17.1,
-    18.7,
-    12.4,
-    18.5
-   ],
-   "avg": {
-    "bin_m": 500,
-    "max_m": 5000,
-    "shares": [
-     39.8,
-     21.1,
-     14.4,
-     8.9,
-     5.1,
-     3.1,
-     2.6,
-     1.8,
-     1.6,
-     1.7
-    ],
-    "p25": 213,
-    "p50": 723,
-    "p75": 1488
-   }
-  },
-  "safe_all_strict": {
-   "iso": [
-    9.9,
-    19.1,
-    28.4,
-    18.4,
-    24.3
-   ]
-  },
-  "safe_all_lenient": {
-   "iso": [
-    42.2,
-    30.2,
-    10.4,
-    3.1,
-    14.1
-   ]
-  },
   "lts1_fresh_food_market": {
    "iso": [
-    43.4,
-    1.5,
-    0.6,
-    0.2,
+    43.1,
+    1.6,
+    0.7,
+    0.3,
     54.3
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     95.4,
-     2.9,
-     0.8,
-     0.4,
+     94.8,
+     3.2,
+     0.9,
+     0.5,
      0.2,
      0.1,
      0.1,
      0.1,
-     0,
-     0
+     0.0,
+     0.0
     ],
     "p25": 44,
     "p50": 82,
-    "p75": 145
+    "p75": 146
    }
   },
   "lts1_fresh_food_pooled": {
    "iso": [
-    79.8,
+    79.7,
     0.7,
     0.3,
     0.1,
@@ -1063,16 +611,16 @@
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     98.7,
-     0.8,
+     98.6,
+     0.9,
      0.3,
      0.1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
     ],
     "p25": 32,
     "p50": 51,
@@ -1081,9 +629,9 @@
   },
   "lts1_pt_any": {
    "iso": [
-    20.4,
+    20.1,
     1.8,
-    1,
+    1.1,
     0.2,
     76.7
    ],
@@ -1091,27 +639,27 @@
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     88.9,
-     6.5,
-     2.7,
-     1.2,
-     0.4,
-     0.2,
+     88.1,
+     6.7,
+     2.9,
+     1.3,
+     0.6,
+     0.3,
      0.1,
-     0,
-     0,
-     0
+     0.0,
+     0.0,
+     0.0
     ],
     "p25": 59,
-    "p50": 111,
-    "p75": 217
+    "p50": 113,
+    "p75": 223
    }
   },
   "lts1_pt_frequent": {
    "iso": [
-    14.7,
-    1.5,
-    0.9,
+    14.5,
+    1.6,
+    1.0,
     0.2,
     82.7
    ],
@@ -1119,100 +667,100 @@
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     87.2,
-     7.1,
-     3.2,
-     1.5,
-     0.5,
+     86.0,
+     7.4,
+     3.5,
+     1.6,
+     0.7,
+     0.4,
      0.2,
      0.2,
-     0.1,
-     0,
+     0.0,
      0.1
     ],
     "p25": 65,
-    "p50": 121,
-    "p75": 246
+    "p50": 123,
+    "p75": 260
    }
   },
   "lts1_public_open_space_any": {
    "iso": [
-    18.8,
+    18.5,
     1.6,
-    0.7,
-    0.5,
+    0.9,
+    0.6,
     78.5
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     87.2,
+     86.0,
      7.5,
-     2.2,
-     1.2,
-     0.8,
-     0.5,
-     0.3,
-     0.1,
+     2.7,
+     1.5,
+     1.0,
+     0.7,
+     0.4,
+     0.2,
      0.1,
      0.1
     ],
     "p25": 33,
     "p50": 93,
-    "p75": 233
+    "p75": 243
    }
   },
   "lts1_public_open_space_large": {
    "iso": [
-    4.8,
+    4.7,
     1.1,
-    1.4,
-    1,
-    91.7
+    1.2,
+    1.2,
+    91.8
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     58.2,
-     13.2,
-     8.8,
-     7,
-     5.4,
-     3.7,
-     1.3,
-     1.2,
-     0.6,
-     0.4
+     57.9,
+     12.9,
+     7.4,
+     6.6,
+     5.5,
+     3.6,
+     2.1,
+     1.6,
+     1.6,
+     0.8
     ],
-    "p25": 63,
-    "p50": 276,
-    "p75": 1199
+    "p25": 62,
+    "p50": 274,
+    "p75": 1305
    }
   },
   "lts1_activity_centre_local": {
    "iso": [
-    59.1,
-    0.8,
+    59.0,
+    0.9,
     0.3,
-    0,
+    0.1,
     39.8
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     97.4,
-     1.8,
-     0.5,
+     97.2,
+     1.9,
+     0.6,
+     0.2,
      0.1,
-     0.1,
-     0,
-     0,
-     0,
-     0,
-     0
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
     ],
     "p25": 19,
     "p50": 30,
@@ -1221,178 +769,420 @@
   },
   "lts1_activity_centre_complete": {
    "iso": [
-    17.4,
+    17.2,
     0.9,
     0.8,
-    0.3,
-    80.6
+    0.4,
+    80.7
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     86.5,
-     5.8,
-     3.4,
-     2.2,
-     1.1,
-     0.4,
+     85.8,
+     5.7,
+     3.3,
+     2.1,
+     1.2,
+     0.9,
+     0.3,
      0.2,
      0.2,
-     0.1,
-     0
+     0.1
     ],
     "p25": 23,
     "p50": 50,
-    "p75": 157
+    "p75": 158
    }
   },
   "lts1_all_strict": {
    "iso": [
-    0.7,
-    1,
-    1.2,
+    0.5,
     0.9,
-    96.3
+    1.1,
+    1.1,
+    96.4
    ]
   },
   "lts1_all_lenient": {
    "iso": [
-    5.2,
-    2.1,
-    1.3,
-    0.5,
+    4.9,
+    2.2,
+    1.5,
+    0.7,
     90.8
    ]
   },
   "ride_fresh_food_market": {
    "iso": [
-    86.3,
-    3.1,
-    0.5,
-    0.2,
-    10
+    84.2,
+    3.6,
+    0.6,
+    0.1,
+    11.5
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     95.8,
-     3.4,
-     0.5,
+     95.0,
+     4.2,
+     0.6,
+     0.2,
      0.1,
-     0.1,
-     0.1,
-     0,
-     0,
-     0,
-     0
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
     ],
     "p25": 76,
-    "p50": 135,
-    "p75": 224
+    "p50": 137,
+    "p75": 231
    }
   },
   "ride_fresh_food_pooled": {
    "iso": [
-    93.6,
-    0.7,
+    92.9,
+    0.8,
     0.3,
     0.1,
-    5.3
+    6.0
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     98.8,
-     0.8,
+     98.7,
+     0.9,
      0.2,
      0.1,
      0.1,
-     0,
-     0,
-     0,
-     0,
-     0
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
     ],
     "p25": 36,
     "p50": 58,
-    "p75": 100
+    "p75": 101
    }
   },
   "ride_pt_any": {
    "iso": [
-    63.8,
-    18.4,
-    6.1,
-    1.6,
-    10.1
+    60.5,
+    19.4,
+    6.5,
+    1.9,
+    11.7
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     70.7,
-     20.6,
-     5.1,
-     1.7,
-     0.8,
-     0.3,
+     68.4,
+     22.0,
+     5.6,
+     1.8,
+     0.9,
+     0.4,
      0.3,
      0.3,
      0.1,
      0.1
     ],
-    "p25": 166,
-    "p50": 309,
-    "p75": 558
+    "p25": 174,
+    "p50": 329,
+    "p75": 589
    }
   },
   "ride_pt_frequent": {
    "iso": [
-    47.6,
-    17.9,
-    12.8,
-    6.1,
-    15.6
+    44.1,
+    18.9,
+    13.0,
+    5.8,
+    18.2
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     56.2,
-     21.2,
-     9.9,
-     5.2,
-     2.9,
+     53.8,
+     23.0,
+     10.5,
+     5.3,
+     2.8,
      1.8,
-     1,
+     0.9,
      0.7,
      0.7,
-     0.3
+     0.4
     ],
-    "p25": 210,
-    "p50": 422,
-    "p75": 920
+    "p25": 222,
+    "p50": 452,
+    "p75": 939
    }
   },
   "ride_public_open_space_any": {
    "iso": [
-    59,
-    20.1,
-    5.9,
+    54.9,
+    21.3,
+    7.1,
     1.8,
-    13.2
+    14.9
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     67.4,
-     23.6,
+     63.9,
+     25.4,
+     6.2,
+     2.2,
+     0.8,
+     0.4,
+     0.2,
+     0.3,
+     0.2,
+     0.3
+    ],
+    "p25": 171,
+    "p50": 364,
+    "p75": 643
+   }
+  },
+  "ride_public_open_space_large": {
+   "iso": [
+    16.6,
+    16.1,
+    22.2,
+    16.2,
+    28.9
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     22.6,
+     22.7,
+     18.7,
+     12.8,
+     8.1,
+     4.6,
+     3.4,
+     2.9,
+     2.3,
+     1.9
+    ],
+    "p25": 551,
+    "p50": 1115,
+    "p75": 1915
+   }
+  },
+  "ride_activity_centre_local": {
+   "iso": [
+    80.4,
+    8.3,
+    3.8,
+    1.8,
+    5.7
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     84.6,
+     9.1,
+     2.7,
+     1.5,
+     0.8,
+     0.6,
+     0.4,
+     0.2,
+     0.1,
+     0.1
+    ],
+    "p25": 24,
+    "p50": 64,
+    "p75": 292
+   }
+  },
+  "ride_activity_centre_complete": {
+   "iso": [
+    30.8,
+    15.1,
+    16.9,
+    12.3,
+    25.0
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     39.9,
+     20.4,
+     14.1,
+     8.7,
+     5.3,
+     3.6,
+     2.7,
+     2.1,
+     1.6,
+     1.6
+    ],
+    "p25": 196,
+    "p50": 731,
+    "p75": 1526
+   }
+  },
+  "ride_all_strict": {
+   "iso": [
+    7.1,
+    15.8,
+    25.2,
+    18.2,
+    33.7
+   ]
+  },
+  "ride_all_lenient": {
+   "iso": [
+    34.8,
+    30.1,
+    11.4,
+    3.5,
+    20.2
+   ]
+  },
+  "safe_fresh_food_market": {
+   "iso": [
+    86.9,
+    4.4,
+    1.0,
+    0.3,
+    7.4
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     93.5,
      5.1,
+     0.8,
+     0.3,
+     0.1,
+     0.1,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p25": 79,
+    "p50": 142,
+    "p75": 245
+   }
+  },
+  "safe_fresh_food_pooled": {
+   "iso": [
+    94.5,
+    1.2,
+    0.4,
+    0.2,
+    3.7
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     98.1,
+     1.3,
+     0.3,
+     0.1,
+     0.1,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p25": 37,
+    "p50": 60,
+    "p75": 106
+   }
+  },
+  "safe_pt_any": {
+   "iso": [
+    63.5,
+    20.4,
+    7.1,
+    1.7,
+    7.4
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     67.9,
+     22.4,
+     6.0,
      1.8,
+     1.1,
+     0.3,
+     0.2,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "p25": 178,
+    "p50": 334,
+    "p75": 594
+   }
+  },
+  "safe_pt_frequent": {
+   "iso": [
+    47.2,
+    19.8,
+    14.1,
+    6.9,
+    11.9
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     52.8,
+     22.8,
+     10.6,
+     5.6,
+     3.2,
+     2.2,
+     1.2,
+     0.7,
+     0.5,
+     0.4
+    ],
+    "p25": 231,
+    "p50": 464,
+    "p75": 979
+   }
+  },
+  "safe_public_open_space_any": {
+   "iso": [
+    57.9,
+    22.1,
+    7.0,
+    1.9,
+    11.2
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     64.2,
+     25.5,
+     6.0,
+     2.0,
      0.7,
      0.4,
      0.3,
@@ -1400,56 +1190,56 @@
      0.2,
      0.3
     ],
-    "p25": 164,
-    "p50": 340,
-    "p75": 597
+    "p25": 173,
+    "p50": 363,
+    "p75": 639
    }
   },
-  "ride_public_open_space_large": {
+  "safe_public_open_space_large": {
    "iso": [
-    18.3,
-    17.9,
-    23.2,
-    15.5,
-    25.1
+    17.8,
+    18.1,
+    25.6,
+    17.1,
+    21.4
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     23.8,
-     24.1,
-     19.1,
-     11.9,
-     7,
-     4.6,
-     3.4,
-     2.8,
-     1.9,
+     21.8,
+     23.1,
+     19.7,
+     13.0,
+     8.2,
+     4.9,
+     3.5,
+     2.6,
+     1.8,
      1.4
     ],
-    "p25": 523,
-    "p50": 1048,
-    "p75": 1808
+    "p25": 566,
+    "p50": 1120,
+    "p75": 1881
    }
   },
-  "ride_activity_centre_local": {
+  "safe_activity_centre_local": {
    "iso": [
-    81.2,
-    8.2,
-    3.9,
-    1.3,
-    5.3
+    81.0,
+    8.8,
+    4.4,
+    1.5,
+    4.4
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     85.1,
-     9.1,
-     2.9,
-     1.5,
-     0.5,
+     84.1,
+     9.5,
+     3.1,
+     1.8,
+     0.6,
      0.4,
      0.3,
      0.2,
@@ -1457,890 +1247,1115 @@
      0.1
     ],
     "p25": 24,
-    "p50": 64,
-    "p75": 281
+    "p50": 67,
+    "p75": 302
    }
   },
-  "ride_activity_centre_complete": {
+  "safe_activity_centre_complete": {
    "iso": [
-    32.8,
-    16.2,
-    17.3,
-    11.6,
-    22.1
+    31.9,
+    16.6,
+    19.0,
+    14.0,
+    18.6
    ],
    "avg": {
     "bin_m": 500,
     "max_m": 5000,
     "shares": [
-     41,
-     21,
-     13.9,
-     8.6,
-     5.1,
-     3.1,
-     2.5,
-     1.9,
-     1.4,
-     1.4
+     37.9,
+     20.5,
+     14.5,
+     9.2,
+     5.9,
+     3.9,
+     2.8,
+     2.0,
+     1.7,
+     1.7
     ],
-    "p25": 195,
-    "p50": 696,
-    "p75": 1452
+    "p25": 230,
+    "p50": 778,
+    "p75": 1595
    }
   },
-  "ride_all_strict": {
+  "safe_all_strict": {
    "iso": [
-    9.2,
-    17.6,
-    26.2,
+    8.3,
     18.1,
-    28.8
+    29.0,
+    20.2,
+    24.5
    ]
   },
-  "ride_all_lenient": {
+  "safe_all_lenient": {
    "iso": [
-    40,
-    29,
-    10.1,
-    3.3,
-    17.6
+    38.3,
+    32.3,
+    11.8,
+    3.4,
+    14.2
+   ]
+  },
+  "fresh_food_market": {
+   "iso": [
+    94.4,
+    4.5,
+    0.9,
+    0.1,
+    0.1
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     94.3,
+     4.7,
+     0.8,
+     0.2,
+     0.1,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p25": 80,
+    "p50": 144,
+    "p75": 246
+   }
+  },
+  "fresh_food_pooled": {
+   "iso": [
+    98.2,
+    1.2,
+    0.4,
+    0.0,
+    0.1
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     98.2,
+     1.3,
+     0.4,
+     0.1,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p25": 38,
+    "p50": 62,
+    "p75": 108
+   }
+  },
+  "pt_any": {
+   "iso": [
+    73.9,
+    20.1,
+    5.6,
+    0.4,
+    0.1
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     73.4,
+     20.6,
+     4.7,
+     1.0,
+     0.3,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p25": 164,
+    "p50": 301,
+    "p75": 521
+   }
+  },
+  "pt_frequent": {
+   "iso": [
+    57.2,
+    22.2,
+    14.3,
+    5.5,
+    0.8
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     57.1,
+     22.7,
+     9.7,
+     4.9,
+     2.7,
+     1.4,
+     0.7,
+     0.3,
+     0.2,
+     0.2
+    ],
+    "p25": 214,
+    "p50": 417,
+    "p75": 844
+   }
+  },
+  "public_open_space_any": {
+   "iso": [
+    67.6,
+    24.6,
+    6.6,
+    1.1,
+    0.1
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     67.0,
+     25.2,
+     4.9,
+     1.7,
+     0.8,
+     0.2,
+     0.1,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "p25": 179,
+    "p50": 352,
+    "p75": 592
+   }
+  },
+  "public_open_space_large": {
+   "iso": [
+    22.1,
+    27.6,
+    35.9,
+    13.4,
+    1.0
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     21.8,
+     28.0,
+     23.1,
+     13.4,
+     7.4,
+     4.0,
+     1.5,
+     0.4,
+     0.2,
+     0.3
+    ],
+    "p25": 558,
+    "p50": 1004,
+    "p75": 1561
+   }
+  },
+  "activity_centre_local": {
+   "iso": [
+    84.6,
+    10.4,
+    4.2,
+    0.7,
+    0.1
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     84.2,
+     10.7,
+     3.1,
+     1.2,
+     0.4,
+     0.2,
+     0.1,
+     0.1,
+     0.0,
+     0.0
+    ],
+    "p25": 24,
+    "p50": 73,
+    "p75": 314
+   }
+  },
+  "activity_centre_complete": {
+   "iso": [
+    35.6,
+    22.3,
+    25.6,
+    14.6,
+    2.0
+   ],
+   "avg": {
+    "bin_m": 500,
+    "max_m": 5000,
+    "shares": [
+     35.8,
+     22.9,
+     16.3,
+     9.8,
+     6.7,
+     3.5,
+     1.9,
+     1.2,
+     1.0,
+     0.8
+    ],
+    "p25": 286,
+    "p50": 797,
+    "p75": 1499
+   }
+  },
+  "all_strict": {
+   "iso": [
+    12.5,
+    28.3,
+    41.0,
+    16.8,
+    1.3
+   ]
+  },
+  "all_lenient": {
+   "iso": [
+    51.9,
+    35.7,
+    10.9,
+    1.4,
+    0.1
    ]
   },
   "dmgap_fresh_food_market": {
    "gap": {
     "500m": [
-     94.4,
-     1,
-     1.9,
-     1.6,
-     1.1
+     91.7,
+     1.4,
+     2.8,
+     2.3,
+     1.8
     ],
     "1000m": [
-     93.5,
-     1,
-     2,
-     1.8,
-     1.7
+     90.1,
+     1.5,
+     3.0,
+     2.7,
+     2.6
     ],
     "2000m": [
-     93.1,
-     1.1,
-     2.1,
-     1.9,
-     1.9
+     89.7,
+     1.5,
+     3.0,
+     2.9,
+     3.0
     ],
     "5000m": [
-     93,
-     1.1,
-     2.1,
-     1.9,
-     1.9
+     89.5,
+     1.5,
+     3.0,
+     2.9,
+     3.1
     ]
    },
-   "extra_mean": 60,
-   "extra_pop_pct": 3.4
+   "extra_mean": 72,
+   "extra_pop_pct": 8.3
   },
   "dmgap_fresh_food_pooled": {
    "gap": {
     "500m": [
-     94.6,
-     1.2,
-     1.9,
+     92.9,
      1.5,
-     0.8
-    ],
-    "1000m": [
-     94.2,
-     1.2,
-     2,
-     1.6,
-     1
-    ],
-    "2000m": [
-     94,
-     1.2,
-     2.1,
-     1.7,
+     2.5,
+     2.0,
      1.1
     ],
+    "1000m": [
+     92.2,
+     1.5,
+     2.7,
+     2.2,
+     1.4
+    ],
+    "2000m": [
+     92.1,
+     1.5,
+     2.7,
+     2.2,
+     1.6
+    ],
     "5000m": [
-     93.9,
-     1.2,
-     2.1,
-     1.7,
-     1.2
+     91.9,
+     1.5,
+     2.7,
+     2.2,
+     1.7
     ]
    },
-   "extra_mean": 42,
-   "extra_pop_pct": 2.9
+   "extra_mean": 45,
+   "extra_pop_pct": 6.3
   },
   "dmgap_pt_any": {
    "gap": {
     "500m": [
-     94.7,
-     0.9,
-     1.8,
-     1.4,
-     1.2
+     91.7,
+     1.3,
+     2.7,
+     2.3,
+     2.0
     ],
     "1000m": [
-     93.3,
-     1,
-     2,
-     1.7,
-     1.9
+     90.1,
+     1.4,
+     2.8,
+     2.6,
+     3.1
     ],
     "2000m": [
-     92.8,
-     1.1,
-     2.1,
-     1.8,
-     2.3
+     89.2,
+     1.5,
+     2.9,
+     2.7,
+     3.8
     ],
     "5000m": [
-     92.8,
-     1.1,
-     2.1,
-     1.8,
-     2.2
+     89.4,
+     1.5,
+     2.9,
+     2.7,
+     3.6
     ]
    },
-   "extra_mean": 222,
-   "extra_pop_pct": 7.1
+   "extra_mean": 174,
+   "extra_pop_pct": 15.1
   },
   "dmgap_pt_frequent": {
    "gap": {
     "500m": [
-     94.9,
-     0.8,
-     1.6,
-     1.4,
-     1.2
+     91.9,
+     1.2,
+     2.6,
+     2.2,
+     2.2
     ],
     "1000m": [
-     93.5,
-     1,
-     1.9,
-     1.7,
-     2
+     90.2,
+     1.3,
+     2.8,
+     2.5,
+     3.2
     ],
     "2000m": [
-     92.3,
-     1,
-     1.9,
-     1.8,
-     2.9
+     88.7,
+     1.4,
+     2.8,
+     2.7,
+     4.3
     ],
     "5000m": [
-     91.8,
-     1.1,
-     2.1,
-     1.9,
-     3.2
+     87.4,
+     1.4,
+     2.9,
+     2.8,
+     5.4
     ]
    },
-   "extra_mean": 314,
-   "extra_pop_pct": 8.9
+   "extra_mean": 243,
+   "extra_pop_pct": 17.4
   },
   "dmgap_public_open_space_any": {
    "gap": {
     "500m": [
-     94.9,
-     0.8,
-     1.6,
-     1.4,
-     1.2
+     92.0,
+     1.2,
+     2.6,
+     2.2,
+     2.0
     ],
     "1000m": [
-     94.2,
-     0.9,
-     1.8,
-     1.6,
-     1.4
+     90.2,
+     1.4,
+     2.8,
+     2.7,
+     2.8
     ],
     "2000m": [
-     94,
-     1,
-     1.9,
-     1.6,
-     1.5
+     90.2,
+     1.5,
+     2.9,
+     2.7,
+     2.7
     ],
     "5000m": [
-     94,
-     1,
-     1.9,
-     1.6,
-     1.6
+     90.1,
+     1.5,
+     2.9,
+     2.8,
+     2.8
     ]
    },
-   "extra_mean": 127,
-   "extra_pop_pct": 6.7
+   "extra_mean": 154,
+   "extra_pop_pct": 13.8
   },
   "dmgap_public_open_space_large": {
    "gap": {
     "500m": [
-     98,
-     0.3,
-     0.6,
-     0.6,
-     0.6
+     97.0,
+     0.4,
+     0.9,
+     0.8,
+     0.9
     ],
     "1000m": [
-     95.6,
-     0.5,
-     1.1,
-     1.1,
-     1.7
+     93.4,
+     0.7,
+     1.7,
+     1.6,
+     2.5
     ],
     "2000m": [
-     92.5,
-     0.8,
-     1.6,
-     1.6,
-     3.4
+     88.3,
+     1.1,
+     2.4,
+     2.4,
+     5.7
     ],
     "5000m": [
-     92.4,
-     0.9,
-     1.7,
-     1.7,
-     3.3
+     86.7,
+     1.3,
+     2.6,
+     2.9,
+     6.5
     ]
    },
-   "extra_mean": 431,
-   "extra_pop_pct": 11
+   "extra_mean": 375,
+   "extra_pop_pct": 18.8
   },
   "dmgap_activity_centre_local": {
    "gap": {
     "500m": [
-     98.5,
-     0.4,
+     97.6,
      0.5,
-     0.4,
-     0.2
+     0.8,
+     0.6,
+     0.4
     ],
     "1000m": [
-     97.8,
-     0.4,
-     0.7,
-     0.5,
-     0.5
+     96.7,
+     0.6,
+     1.0,
+     0.8,
+     0.8
     ],
     "2000m": [
-     97.5,
-     0.5,
-     0.8,
+     95.9,
      0.6,
-     0.7
+     1.2,
+     0.9,
+     1.4
     ],
     "5000m": [
-     97.4,
-     0.5,
-     0.8,
+     96.4,
      0.6,
-     0.8
+     1.1,
+     0.8,
+     1.1
     ]
    },
-   "extra_mean": 66,
-   "extra_pop_pct": 1.6
+   "extra_mean": 247,
+   "extra_pop_pct": 4.1
   },
   "dmgap_activity_centre_complete": {
    "gap": {
     "500m": [
-     98.1,
-     0.4,
-     0.6,
+     96.9,
      0.5,
-     0.4
+     1.0,
+     0.9,
+     0.7
     ],
     "1000m": [
-     96.2,
-     0.6,
-     1,
-     0.9,
-     1.2
+     93.9,
+     0.8,
+     1.6,
+     1.6,
+     2.0
     ],
     "2000m": [
-     94.2,
-     0.7,
-     1.3,
-     1.2,
-     2.5
+     90.7,
+     1.1,
+     2.1,
+     2.0,
+     4.1
     ],
     "5000m": [
-     93.2,
-     0.8,
-     1.4,
-     1.4,
-     3.3
+     88.5,
+     1.1,
+     2.3,
+     2.4,
+     5.7
     ]
    },
-   "extra_mean": 343,
-   "extra_pop_pct": 5.9
+   "extra_mean": 270,
+   "extra_pop_pct": 13.8
   },
   "dmgap_all_strict": {
    "gap": {
     "500m": [
-     98.4,
-     0.2,
-     0.5,
-     0.4,
-     0.5
+     97.5,
+     0.3,
+     0.7,
+     0.6,
+     0.9
     ],
     "1000m": [
-     95.7,
-     0.5,
-     0.9,
-     1.1,
-     1.8
+     93.4,
+     0.6,
+     1.6,
+     1.5,
+     2.9
     ],
     "2000m": [
-     92.3,
-     0.7,
-     1.5,
-     1.6,
-     3.8
+     87.7,
+     1.0,
+     2.3,
+     2.5,
+     6.5
     ],
     "5000m": [
-     91.7,
-     0.8,
-     1.7,
-     1.8,
-     4
+     84.9,
+     1.2,
+     2.6,
+     3.0,
+     8.3
     ]
    }
   },
   "dmgap_all_lenient": {
    "gap": {
     "500m": [
-     94.8,
-     0.8,
-     1.5,
-     1.4,
-     1.6
+     91.4,
+     1.1,
+     2.6,
+     2.4,
+     2.5
     ],
     "1000m": [
-     92.7,
-     0.9,
-     1.9,
-     1.9,
-     2.6
+     88.0,
+     1.4,
+     3.0,
+     3.1,
+     4.5
     ],
     "2000m": [
-     92,
-     1,
-     2,
-     2,
-     3
+     87.1,
+     1.4,
+     3.1,
+     3.3,
+     5.1
     ],
     "5000m": [
-     92.1,
-     1,
-     2,
-     2,
-     2.9
+     87.2,
+     1.5,
+     3.1,
+     3.3,
+     5.0
     ]
    }
   }
  },
- "center": [
-  -99.12845,
-  19.37966
- ],
  "grid_stats": {
-  "avg_cycle_dist_fresh_food_market": {
-   "n": 62357,
-   "q1": 99,
-   "med": 187,
-   "q3": 343,
-   "lo": 0,
-   "hi": 709,
-   "min": 0,
-   "max": 4314,
-   "n_low": 0,
-   "n_high": 4992
-  },
-  "avg_cycle_dist_fresh_food_pooled": {
-   "n": 62379,
-   "q1": 45,
-   "med": 82,
-   "q3": 164,
-   "lo": 0,
-   "hi": 342,
-   "min": 0,
-   "max": 3354,
-   "n_low": 0,
-   "n_high": 6410
-  },
-  "avg_cycle_dist_pt_any": {
-   "n": 62364,
-   "q1": 153,
-   "med": 294,
-   "q3": 545,
-   "lo": 0,
-   "hi": 1133,
-   "min": 0,
-   "max": 4990,
-   "n_low": 0,
-   "n_high": 3855
-  },
-  "avg_cycle_dist_pt_frequent": {
-   "n": 61373,
-   "q1": 194,
-   "med": 402,
-   "q3": 908,
-   "lo": 0,
-   "hi": 1979,
-   "min": 0,
-   "max": 5518,
-   "n_low": 0,
-   "n_high": 5128
-  },
-  "avg_cycle_dist_public_open_space_any": {
-   "n": 62379,
-   "q1": 168,
-   "med": 355,
-   "q3": 652,
-   "lo": 0,
-   "hi": 1378,
-   "min": 0,
-   "max": 4933,
-   "n_low": 0,
-   "n_high": 4529
-  },
-  "avg_cycle_dist_public_open_space_large": {
-   "n": 60992,
-   "q1": 498,
-   "med": 948,
-   "q3": 1553,
-   "lo": 0,
-   "hi": 3135,
-   "min": 0,
-   "max": 5713,
-   "n_low": 0,
-   "n_high": 1968
-  },
-  "avg_cycle_dist_activity_centre_local": {
-   "n": 62359,
-   "q1": 27,
-   "med": 104,
-   "q3": 438,
-   "lo": 0,
-   "hi": 1054,
-   "min": 0,
-   "max": 5298,
-   "n_low": 0,
-   "n_high": 5670
-  },
-  "avg_cycle_dist_activity_centre_complete": {
-   "n": 59806,
-   "q1": 269,
-   "med": 768,
-   "q3": 1550,
-   "lo": 0,
-   "hi": 3471,
-   "min": 0,
-   "max": 5541,
-   "n_low": 0,
-   "n_high": 3266
-  },
-  "avg_cycle_dist_safe_fresh_food_market": {
-   "n": 57657,
-   "q1": 95,
-   "med": 180,
-   "q3": 333,
-   "lo": 0,
-   "hi": 690,
-   "min": 0,
-   "max": 5746,
-   "n_low": 0,
-   "n_high": 4923
-  },
-  "avg_cycle_dist_safe_fresh_food_pooled": {
-   "n": 59868,
-   "q1": 44,
-   "med": 79,
-   "q3": 155,
-   "lo": 0,
-   "hi": 321,
-   "min": 0,
-   "max": 5752,
-   "n_low": 0,
-   "n_high": 6194
-  },
-  "avg_cycle_dist_safe_pt_any": {
-   "n": 58886,
-   "q1": 167,
-   "med": 330,
-   "q3": 627,
-   "lo": 0,
-   "hi": 1317,
-   "min": 0,
-   "max": 6541,
-   "n_low": 0,
-   "n_high": 3997
-  },
-  "avg_cycle_dist_safe_pt_frequent": {
-   "n": 55394,
-   "q1": 211,
-   "med": 448,
-   "q3": 1025,
-   "lo": 0,
-   "hi": 2246,
-   "min": 0,
-   "max": 5753,
-   "n_low": 0,
-   "n_high": 4387
-  },
-  "avg_cycle_dist_safe_public_open_space_any": {
-   "n": 55807,
-   "q1": 158,
-   "med": 356,
-   "q3": 677,
-   "lo": 0,
-   "hi": 1455,
-   "min": 0,
-   "max": 5488,
-   "n_low": 0,
-   "n_high": 4415
-  },
-  "avg_cycle_dist_safe_public_open_space_large": {
-   "n": 48630,
-   "q1": 482,
-   "med": 1022,
-   "q3": 1810,
-   "lo": 0,
-   "hi": 3802,
-   "min": 0,
-   "max": 7162,
-   "n_low": 0,
-   "n_high": 2169
-  },
-  "avg_cycle_dist_safe_activity_centre_local": {
-   "n": 59333,
-   "q1": 25,
-   "med": 86,
-   "q3": 407,
-   "lo": 0,
-   "hi": 980,
-   "min": 0,
-   "max": 6068,
-   "n_low": 0,
-   "n_high": 6387
-  },
-  "avg_cycle_dist_safe_activity_centre_complete": {
-   "n": 49231,
-   "q1": 196,
-   "med": 710,
-   "q3": 1547,
-   "lo": 0,
-   "hi": 3572,
-   "min": 0,
-   "max": 5908,
-   "n_low": 0,
-   "n_high": 2769
-  },
   "avg_cycle_dist_lts1_fresh_food_market": {
    "n": 35659,
    "q1": 48,
    "med": 93,
-   "q3": 174,
+   "q3": 177,
    "lo": 0,
-   "hi": 363,
+   "hi": 370,
    "min": 0,
    "max": 5374,
    "n_low": 0,
-   "n_high": 3967
+   "n_high": 4225
   },
   "avg_cycle_dist_lts1_fresh_food_pooled": {
    "n": 51452,
    "q1": 35,
    "med": 60,
-   "q3": 109,
+   "q3": 110,
    "lo": 0,
-   "hi": 220,
+   "hi": 222,
    "min": 0,
    "max": 4882,
    "n_low": 0,
-   "n_high": 4779
+   "n_high": 4913
   },
   "avg_cycle_dist_lts1_pt_any": {
-   "n": 25216,
+   "n": 25217,
    "q1": 61,
-   "med": 117,
-   "q3": 237,
+   "med": 118,
+   "q3": 247,
    "lo": 0,
-   "hi": 501,
+   "hi": 526,
    "min": 0,
    "max": 4927,
    "n_low": 0,
-   "n_high": 3046
+   "n_high": 3123
   },
   "avg_cycle_dist_lts1_pt_frequent": {
-   "n": 19478,
+   "n": 19479,
    "q1": 66,
-   "med": 126,
-   "q3": 264,
+   "med": 128,
+   "q3": 279,
    "lo": 0,
-   "hi": 561,
+   "hi": 598,
    "min": 0,
-   "max": 5090,
+   "max": 5093,
    "n_low": 0,
-   "n_high": 2340
+   "n_high": 2414
   },
   "avg_cycle_dist_lts1_public_open_space_any": {
-   "n": 22226,
+   "n": 22218,
    "q1": 29,
-   "med": 94,
-   "q3": 258,
+   "med": 95,
+   "q3": 273,
    "lo": 0,
-   "hi": 601,
+   "hi": 638,
    "min": 0,
    "max": 5019,
    "n_low": 0,
-   "n_high": 2648
+   "n_high": 2769
   },
   "avg_cycle_dist_lts1_public_open_space_large": {
-   "n": 10142,
-   "q1": 40,
-   "med": 196,
-   "q3": 904,
+   "n": 10029,
+   "q1": 39,
+   "med": 195,
+   "q3": 963,
    "lo": 0,
-   "hi": 2199,
+   "hi": 2344,
    "min": 0,
    "max": 5059,
    "n_low": 0,
-   "n_high": 848
+   "n_high": 945
   },
   "avg_cycle_dist_lts1_activity_centre_local": {
    "n": 39353,
    "q1": 19,
    "med": 31,
-   "q3": 73,
+   "q3": 74,
    "lo": 0,
-   "hi": 154,
+   "hi": 156,
    "min": 0,
    "max": 5301,
    "n_low": 0,
-   "n_high": 4707
+   "n_high": 4719
   },
   "avg_cycle_dist_lts1_activity_centre_complete": {
-   "n": 15702,
+   "n": 15657,
    "q1": 24,
    "med": 57,
-   "q3": 207,
+   "q3": 210,
    "lo": 0,
-   "hi": 481,
+   "hi": 489,
    "min": 0,
    "max": 5144,
    "n_low": 0,
-   "n_high": 2492
+   "n_high": 2596
   },
   "avg_cycle_dist_ride_fresh_food_market": {
-   "n": 56572,
-   "q1": 93,
-   "med": 174,
-   "q3": 313,
+   "n": 55522,
+   "q1": 92,
+   "med": 176,
+   "q3": 326,
    "lo": 0,
-   "hi": 643,
+   "hi": 677,
    "min": 0,
    "max": 5746,
    "n_low": 0,
-   "n_high": 4656
+   "n_high": 4342
   },
   "avg_cycle_dist_ride_fresh_food_pooled": {
-   "n": 59231,
+   "n": 58780,
    "q1": 42,
    "med": 76,
-   "q3": 147,
+   "q3": 150,
    "lo": 0,
-   "hi": 304,
+   "hi": 312,
    "min": 0,
    "max": 5752,
    "n_low": 0,
-   "n_high": 5783
+   "n_high": 5747
   },
   "avg_cycle_dist_ride_pt_any": {
-   "n": 57868,
-   "q1": 162,
-   "med": 324,
-   "q3": 618,
+   "n": 56953,
+   "q1": 170,
+   "med": 344,
+   "q3": 652,
    "lo": 0,
-   "hi": 1302,
+   "hi": 1375,
    "min": 0,
-   "max": 6541,
+   "max": 6543,
    "n_low": 0,
-   "n_high": 3946
+   "n_high": 3803
   },
   "avg_cycle_dist_ride_pt_frequent": {
-   "n": 53782,
-   "q1": 204,
-   "med": 435,
-   "q3": 998,
+   "n": 52058,
+   "q1": 215,
+   "med": 461,
+   "q3": 1007,
    "lo": 0,
-   "hi": 2189,
+   "hi": 2195,
    "min": 0,
-   "max": 5301,
+   "max": 5174,
    "n_low": 0,
-   "n_high": 4435
+   "n_high": 3978
   },
   "avg_cycle_dist_ride_public_open_space_any": {
-   "n": 55025,
-   "q1": 155,
-   "med": 354,
-   "q3": 676,
+   "n": 54201,
+   "q1": 160,
+   "med": 379,
+   "q3": 726,
    "lo": 0,
-   "hi": 1457,
+   "hi": 1575,
    "min": 0,
    "max": 5488,
    "n_low": 0,
-   "n_high": 4276
+   "n_high": 3950
   },
   "avg_cycle_dist_ride_public_open_space_large": {
-   "n": 46858,
-   "q1": 473,
-   "med": 1024,
-   "q3": 1833,
+   "n": 44513,
+   "q1": 490,
+   "med": 1086,
+   "q3": 1935,
    "lo": 0,
-   "hi": 3873,
+   "hi": 4102,
    "min": 0,
    "max": 7162,
    "n_low": 0,
-   "n_high": 2069
+   "n_high": 1731
   },
   "avg_cycle_dist_ride_activity_centre_local": {
-   "n": 58949,
+   "n": 58691,
    "q1": 25,
    "med": 83,
-   "q3": 394,
+   "q3": 406,
    "lo": 0,
-   "hi": 947,
+   "hi": 977,
    "min": 0,
    "max": 6068,
    "n_low": 0,
-   "n_high": 6469
+   "n_high": 6429
   },
   "avg_cycle_dist_ride_activity_centre_complete": {
-   "n": 47433,
-   "q1": 176,
-   "med": 677,
-   "q3": 1496,
+   "n": 45641,
+   "q1": 172,
+   "med": 711,
+   "q3": 1572,
    "lo": 0,
-   "hi": 3476,
+   "hi": 3672,
    "min": 0,
-   "max": 5908,
+   "max": 6003,
    "n_low": 0,
-   "n_high": 2715
+   "n_high": 2418
+  },
+  "avg_cycle_dist_safe_fresh_food_market": {
+   "n": 57657,
+   "q1": 97,
+   "med": 188,
+   "q3": 360,
+   "lo": 0,
+   "hi": 754,
+   "min": 0,
+   "max": 5746,
+   "n_low": 0,
+   "n_high": 4795
+  },
+  "avg_cycle_dist_safe_fresh_food_pooled": {
+   "n": 59868,
+   "q1": 44,
+   "med": 80,
+   "q3": 162,
+   "lo": 0,
+   "hi": 339,
+   "min": 0,
+   "max": 5752,
+   "n_low": 0,
+   "n_high": 6320
+  },
+  "avg_cycle_dist_safe_pt_any": {
+   "n": 58885,
+   "q1": 176,
+   "med": 352,
+   "q3": 666,
+   "lo": 0,
+   "hi": 1401,
+   "min": 0,
+   "max": 6543,
+   "n_low": 0,
+   "n_high": 3804
+  },
+  "avg_cycle_dist_safe_pt_frequent": {
+   "n": 55383,
+   "q1": 227,
+   "med": 484,
+   "q3": 1078,
+   "lo": 0,
+   "hi": 2354,
+   "min": 0,
+   "max": 5753,
+   "n_low": 0,
+   "n_high": 4243
+  },
+  "avg_cycle_dist_safe_public_open_space_any": {
+   "n": 55755,
+   "q1": 166,
+   "med": 383,
+   "q3": 729,
+   "lo": 0,
+   "hi": 1573,
+   "min": 0,
+   "max": 5488,
+   "n_low": 0,
+   "n_high": 4090
+  },
+  "avg_cycle_dist_safe_public_open_space_large": {
+   "n": 48378,
+   "q1": 517,
+   "med": 1101,
+   "q3": 1924,
+   "lo": 0,
+   "hi": 4034,
+   "min": 0,
+   "max": 7162,
+   "n_low": 0,
+   "n_high": 1884
+  },
+  "avg_cycle_dist_safe_activity_centre_local": {
+   "n": 59333,
+   "q1": 25,
+   "med": 88,
+   "q3": 425,
+   "lo": 0,
+   "hi": 1025,
+   "min": 0,
+   "max": 6068,
+   "n_low": 0,
+   "n_high": 6362
+  },
+  "avg_cycle_dist_safe_activity_centre_complete": {
+   "n": 49164,
+   "q1": 212,
+   "med": 775,
+   "q3": 1675,
+   "lo": 0,
+   "hi": 3869,
+   "min": 0,
+   "max": 5964,
+   "n_low": 0,
+   "n_high": 2314
+  },
+  "avg_cycle_dist_fresh_food_market": {
+   "n": 62357,
+   "q1": 102,
+   "med": 197,
+   "q3": 371,
+   "lo": 0,
+   "hi": 774,
+   "min": 0,
+   "max": 4314,
+   "n_low": 0,
+   "n_high": 4843
+  },
+  "avg_cycle_dist_fresh_food_pooled": {
+   "n": 62379,
+   "q1": 46,
+   "med": 85,
+   "q3": 175,
+   "lo": 0,
+   "hi": 368,
+   "min": 0,
+   "max": 3418,
+   "n_low": 0,
+   "n_high": 6436
+  },
+  "avg_cycle_dist_pt_any": {
+   "n": 62364,
+   "q1": 164,
+   "med": 317,
+   "q3": 576,
+   "lo": 0,
+   "hi": 1194,
+   "min": 0,
+   "max": 4990,
+   "n_low": 0,
+   "n_high": 3567
+  },
+  "avg_cycle_dist_pt_frequent": {
+   "n": 61353,
+   "q1": 213,
+   "med": 437,
+   "q3": 948,
+   "lo": 0,
+   "hi": 2050,
+   "min": 0,
+   "max": 5195,
+   "n_low": 0,
+   "n_high": 4991
+  },
+  "avg_cycle_dist_public_open_space_any": {
+   "n": 62379,
+   "q1": 181,
+   "med": 384,
+   "q3": 694,
+   "lo": 0,
+   "hi": 1463,
+   "min": 0,
+   "max": 4933,
+   "n_low": 0,
+   "n_high": 4265
+  },
+  "avg_cycle_dist_public_open_space_large": {
+   "n": 60954,
+   "q1": 539,
+   "med": 1018,
+   "q3": 1643,
+   "lo": 0,
+   "hi": 3299,
+   "min": 0,
+   "max": 6110,
+   "n_low": 0,
+   "n_high": 1719
+  },
+  "avg_cycle_dist_activity_centre_local": {
+   "n": 62359,
+   "q1": 27,
+   "med": 106,
+   "q3": 458,
+   "lo": 0,
+   "hi": 1104,
+   "min": 0,
+   "max": 5298,
+   "n_low": 0,
+   "n_high": 5587
+  },
+  "avg_cycle_dist_activity_centre_complete": {
+   "n": 59738,
+   "q1": 295,
+   "med": 829,
+   "q3": 1630,
+   "lo": 0,
+   "hi": 3632,
+   "min": 0,
+   "max": 5672,
+   "n_low": 0,
+   "n_high": 3035
   },
   "avg_cycle_extra_dmgap_fresh_food_market": {
-   "n": 56572,
+   "n": 55522,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 2240,
+   "max": 2190,
    "n_low": 0,
-   "n_high": 2283
+   "n_high": 5622
   },
   "avg_cycle_extra_dmgap_fresh_food_pooled": {
-   "n": 59231,
+   "n": 58780,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 1792,
+   "max": 2016,
    "n_low": 0,
-   "n_high": 2029
+   "n_high": 4706
   },
   "avg_cycle_extra_dmgap_pt_any": {
-   "n": 57868,
+   "n": 56953,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 4079,
+   "max": 4251,
    "n_low": 0,
-   "n_high": 4153
+   "n_high": 8968
   },
   "avg_cycle_extra_dmgap_pt_frequent": {
-   "n": 53782,
+   "n": 52058,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 3759,
+   "max": 3920,
    "n_low": 0,
-   "n_high": 5031
+   "n_high": 10237
   },
   "avg_cycle_extra_dmgap_public_open_space_any": {
-   "n": 55025,
+   "n": 54201,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 2118,
+   "max": 3061,
    "n_low": 0,
-   "n_high": 4012
+   "n_high": 8221
   },
   "avg_cycle_extra_dmgap_public_open_space_large": {
-   "n": 46858,
+   "n": 44513,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 3927,
+   "max": 4849,
    "n_low": 0,
-   "n_high": 5874
+   "n_high": 10309
   },
   "avg_cycle_extra_dmgap_activity_centre_local": {
-   "n": 58949,
+   "n": 58691,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 2382,
+   "max": 2755,
    "n_low": 0,
-   "n_high": 917
+   "n_high": 2485
   },
   "avg_cycle_extra_dmgap_activity_centre_complete": {
-   "n": 47433,
+   "n": 45641,
    "q1": 0,
    "med": 0,
    "q3": 0,
    "lo": 0,
    "hi": 0,
    "min": 0,
-   "max": 2848,
+   "max": 3640,
    "n_low": 0,
-   "n_high": 3179
-  }
- },
- "profile": {
-  "area_sqkm": 810.7,
-  "pop_est": 7663712,
-  "network_km": 27282.2,
-  "lts_share": {
-   "1": 11.19,
-   "2": 59.62,
-   "3": 9.32,
-   "4": 10.21,
-   "dismount": 7.9,
-   "excluded": 1.77
+   "n_high": 7468
   }
  }
 }
