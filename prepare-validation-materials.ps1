@@ -27,6 +27,13 @@
   skipping the report, the layer export and the tile build. Use this when only the
   route export has changed - the tiles and report take far longer and are unaffected.
 
+.PARAMETER Round2PointsOnly
+  Re-route only the archived Round 2 points (routes/round2/<slug>_routes.json) on the
+  current network and copy routes/<slug>_routes_round2pts.json into the site. The
+  published new-draw routes file is left exactly as it is: re-exporting it would give it
+  a new 'generated' stamp, and the dashboard would then refuse every progress file a
+  validator saved against it. The city must already be published.
+
 .PARAMETER ReportOnly
   Re-generate only the written report (step 1) and copy it into the site, skipping
   the layer export, the route export and the tile build. Use this when only the
@@ -41,15 +48,18 @@
   .\prepare-validation-materials.ps1 MexicoCityProper -RoutesOnly
 .EXAMPLE
   .\prepare-validation-materials.ps1 Wurzburg -ReportOnly
+.EXAMPLE
+  .\prepare-validation-materials.ps1 Valencia -Round2PointsOnly
 #>
 param(
   [Parameter(Mandatory = $true)]
   [string]$Config,
   [switch]$RoutesOnly,
-  [switch]$ReportOnly
+  [switch]$ReportOnly,
+  [switch]$Round2PointsOnly
 )
-if ($RoutesOnly -and $ReportOnly) {
-  throw 'Use one of -RoutesOnly or -ReportOnly, not both.'
+if ((@($RoutesOnly, $ReportOnly, $Round2PointsOnly) | Where-Object { $_ }).Count -gt 1) {
+  throw 'Use only one of -RoutesOnly, -ReportOnly or -Round2PointsOnly.'
 }
 
 $ErrorActionPreference = 'Stop'
@@ -99,7 +109,7 @@ if (-not $GitBash) {
 if (-not $GitBash) { throw 'Git Bash not found (install Git for Windows).' }
 
 $slug = $null
-if (-not $RoutesOnly) {
+if (-not ($RoutesOnly -or $Round2PointsOnly)) {
   # -------------------------------------------------------------- 1. report
   Step "$(if ($ReportOnly) { '1/1' } else { '1/4' }) Generating validation report (this can take several minutes)"
   # Exit code only: under 'Stop', PS 5.1 makes a native command's stderr (a Python
@@ -112,9 +122,9 @@ if (-not $RoutesOnly) {
   if (-not $reportOk) { Warn 'Report generation failed - continuing with tiles; report will be skipped.' }
 }
 
-if ($ReportOnly) {
-  # the layer export normally names the city; with only the report rebuilt, take
-  # the slug from the manifest already published for this config
+if ($ReportOnly -or $Round2PointsOnly) {
+  # the layer export normally names the city; with only the report (or the Round 2
+  # points) rebuilt, take the slug from the manifest already published for this config
   foreach ($dir in Get-ChildItem (Join-Path $SiteDir 'tiles') -Directory) {
     $mf = Join-Path $dir.FullName 'manifest.json'
     if (-not (Test-Path $mf)) { continue }
@@ -123,13 +133,18 @@ if ($ReportOnly) {
     if ($cnStem -eq $stem) { $slug = $dir.Name; break }
   }
   if (-not $slug) {
-    throw "No published city found for config '$stem' - run the full script once before using -ReportOnly."
+    throw "No published city found for config '$stem' - run the full script once before using -ReportOnly or -Round2PointsOnly."
   }
-  Write-Host "   slug: $slug (report only: skipping the layer export, route export and tile build)"
+  if ($ReportOnly) {
+    Write-Host "   slug: $slug (report only: skipping the layer export, route export and tile build)"
+  } else {
+    Write-Host "   slug: $slug (Round 2 points only: the published routes, report and tiles are left as they are)"
+  }
   $routesOk = $false
+  $reportOk = $false
 }
 
-if (-not ($RoutesOnly -or $ReportOnly)) {
+if (-not ($RoutesOnly -or $ReportOnly -or $Round2PointsOnly)) {
   # -------------------------------------------------------------- 2. export layers
   Step "2/4 Exporting validation map layers"
   $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -161,7 +176,7 @@ if (-not ($RoutesOnly -or $ReportOnly)) {
 }
 
 # ------------------------------------------------------------- 3. route sample
-if (-not $ReportOnly) {
+if (-not ($ReportOnly -or $Round2PointsOnly)) {
   Step "$(if ($RoutesOnly) { '1/1' } else { '3/5' }) Exporting route assessment sample"
   $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
   $routesOut = docker exec ghsci /env/bin/python /home/ghsci/process/subprocesses/_export_validation_routes.py $cfgRel
@@ -179,7 +194,30 @@ if (-not $ReportOnly) {
   }
 }
 
-if (-not ($RoutesOnly -or $ReportOnly)) {
+if (-not $ReportOnly) {
+  # The Round 2 points, re-routed on the current network, so a Round 2 validator can
+  # revisit the points they reviewed (offered beside the new draw as "Same points as
+  # Round 2").  Only for a city with an archived Round 2 file; a failure only warns.
+  $prevRoutesOk = $false
+  $prevSrc = Join-Path $SiteDir "routes\round2\${slug}_routes.json"
+  if (($routesOk -or $Round2PointsOnly) -and (Test-Path $prevSrc)) {
+    Write-Host "   re-routing the Round 2 points (routes/round2/${slug}_routes.json)"
+    $prevDst = "/tmp/validation_tiles/$slug/round2_points.json"
+    docker cp $prevSrc "ghsci:$prevDst"
+    if ($LASTEXITCODE -eq 0) {
+      $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+      $prevOut = docker exec ghsci /env/bin/python /home/ghsci/process/subprocesses/_export_validation_routes.py $cfgRel --points-from $prevDst
+      $prevRoutesOk = ($LASTEXITCODE -eq 0)
+      $ErrorActionPreference = $eap
+      $prevOut | Write-Host
+    }
+    if (-not $prevRoutesOk) { Warn 'Re-routing the Round 2 points failed - only the new sample will be offered for this city.' }
+  } elseif ($Round2PointsOnly) {
+    Warn "No archived Round 2 routes at $prevSrc - nothing to re-route."
+  }
+}
+
+if (-not ($RoutesOnly -or $ReportOnly -or $Round2PointsOnly)) {
   # -------------------------------------------------------------- 4. build tiles
   Step "4/5 Building PMTiles archives"
   # clear any stale copy so build_tiles.sh re-pulls the fresh export from the container
@@ -211,16 +249,21 @@ if (-not ($RoutesOnly -or $ReportOnly)) {
   Write-Host "   tiles/$slug.pmtiles, ${slug}_lts.pmtiles, ${slug}_grid.pmtiles, $slug/manifest.json"
 }
 
+$routesDir = Join-Path $SiteDir 'routes'
 if ($routesOk) {
-  $routesDir = Join-Path $SiteDir 'routes'
   if (-not (Test-Path $routesDir)) { New-Item -ItemType Directory -Path $routesDir | Out-Null }
   docker cp "ghsci:/tmp/validation_tiles/$slug/${slug}_routes.json" (Join-Path $routesDir "${slug}_routes.json")
   if ($LASTEXITCODE -eq 0) { Write-Host "   routes/${slug}_routes.json" }
   else { Warn 'Could not copy the routes file out of the container.' }
 }
+if ($prevRoutesOk) {
+    docker cp "ghsci:/tmp/validation_tiles/$slug/${slug}_routes_round2pts.json" (Join-Path $routesDir "${slug}_routes_round2pts.json")
+    if ($LASTEXITCODE -eq 0) { Write-Host "   routes/${slug}_routes_round2pts.json" }
+    else { Warn 'Could not copy the Round 2 points routes file out of the container.' }
+}
 
 $reportSrc = Join-Path $ProcessDir "data\_study_region_outputs\$stem\${stem}_cycling_validation_report.html"
-if ($RoutesOnly) {
+if ($RoutesOnly -or $Round2PointsOnly) {
   Write-Host "   (report and tiles left as they are)"
 } elseif ($reportOk -and (Test-Path $reportSrc)) {
   Copy-Item $reportSrc (Join-Path $SiteDir "reports\$slug.html") -Force

@@ -244,6 +244,20 @@
   .dir-x .dir-ok { color:#1a7a3a; }
   .dir-x .dir-cf { color:#333; }
   .dir-x .dir-bad { color:#b2182b; font-weight:600; }
+  /* Round 2 points (Round 2C): what changed, the carried answer, the old route */
+  .r2-x { margin-left:15px; font-size:10px; font-weight:400; line-height:1.3; }
+  .r2-x .r2-same { color:#666; }
+  .r2-x .r2-diff { color:#5a4fcf; font-weight:600; }
+  .carry { margin:6px 0 2px; padding:5px 7px; border-radius:5px; font-size:11.5px;
+           background:#f3f2fc; border-left:3px solid #5a4fcf; }
+  .carry.pending { background:#fff6e0; border-left-color:#e0a100; }
+  .carry button { margin-left:4px; }
+  .net-btns button.pend { border-color:#e0a100; background:#fff6e0; }
+  .r2-tog { display:inline-flex; align-items:center; gap:3px; cursor:pointer; }
+  .r2-tog input { margin:0; }
+  #pointSetBox .ps-opt { display:block; margin:3px 0 6px; font-size:12px; line-height:1.35; }
+  #pointSetBox .ps-st { color:#666; font-size:11px; margin-left:4px; }
+  #pointSetBox .ps-d { display:block; margin-left:20px; color:#555; font-size:11px; }
   .news-t td, .news-t th { text-align:right; padding:2px 5px; font-size:11px; }
   .news-t td.l, .news-t th.l { text-align:left; }
   .news-t tr.cur td { background:#fff7cc; font-weight:600; }
@@ -2481,8 +2495,9 @@ function clearIssueTicks() {
 
 // A "No" is only a complete answer once at least one reason is given: the reason
 // is the part that can be acted on, so an unexplained No counts as unfinished.
-const answered = a => !!a && !!a.ok && (a.ok !== 'no' || reasonsGiven(a));
-const answeredOverall = o => !!o && o.r !== undefined && o.r !== ''
+// a carried Round 2 answer (`pending`) counts only once confirmed or changed
+const answered = a => !!a && !a.pending && !!a.ok && (a.ok !== 'no' || reasonsGiven(a));
+const answeredOverall = o => !!o && !o.pending && o.r !== undefined && o.r !== ''
   && (Number(o.r) !== -1 || reasonsGiven(o));
 
 // The reasons behind a "No", shared by both parts: at a point in Part A, and for
@@ -2614,7 +2629,21 @@ function syncDashboardNetwork() {
 const RESP_PREFIX = 'cyclingValidationV2C:';
 const VALIDATION_ROUND = '2C';
 const RATER_KEY = 'cyclingValidationRater';
-function respKey(s) { return RESP_PREFIX + s; }
+// Two point sets per city (Round 2C): the points drawn for 2C ('new', the published
+// routes file), and the Round 2 points re-routed on the directed network ('round2',
+// `_routes_round2pts.json`), so a Round 2 validator can revisit the points they
+// reviewed. Each set keeps its own record; the 'new' set keeps the original key, so
+// answers begun before the choice existed stay where they were.
+const R2_RESP_PREFIX = 'cyclingValidationV2:';  // the Round 2 record, read only
+const POINTSET_KEY = 'cyclingValidationPointSet:';
+const POINTSET_LABEL = { new: 'New sample (Round 2C)', round2: 'Same points as Round 2' };
+let pointSet = 'new', pointSets = { new: null, round2: null }, prevRouteData = null;
+function respKey(s, set) {
+  return RESP_PREFIX + s + ((set || pointSet) === 'round2' ? ':round2pts' : '');
+}
+function storedResp(s, set) {
+  try { return JSON.parse(localStorage.getItem(respKey(s, set))); } catch { return null; }
+}
 function loadResponses(s) {
   resp = blankResp();
   let raw = null;
@@ -2693,17 +2722,107 @@ function refreshActivityStatus(s) {
   const done = activityComplete(r);
   el.textContent = !started ? 'not yet started'
     : done ? 'completed! \u{1F389}\u{1F64F}' : 'incomplete';
+  if (pointSet === 'round2') el.textContent += ' (Round 2 points)';
   el.className = done ? 'done' : started ? 'part' : '';
 }
 
+async function fetchJSON(url) {
+  try { const res = await fetch(url); return res.ok ? await res.json() : null; }
+  catch { return null; }
+}
+// both point sets of a city; 'round2' is absent for a city without an archived file
+async function fetchPointSets(s) {
+  const [nw, r2] = await Promise.all([fetchJSON(`./routes/${s}_routes.json`),
+                                      fetchJSON(`./routes/${s}_routes_round2pts.json`)]);
+  return { new: nw, round2: r2 };
+}
+function preferredSet(s, sets) {
+  let want = null;
+  try { want = localStorage.getItem(POINTSET_KEY + s); } catch {}
+  if (want === 'round2' && sets.round2) return 'round2';
+  return sets.new ? 'new' : sets.round2 ? 'round2' : 'new';
+}
 async function loadRoutes(s) {
-  routeData = null;
-  try {
-    const res = await fetch(`./routes/${s}_routes.json`);
-    if (res.ok) routeData = await res.json();
-  } catch {}
+  routeData = null; prevRouteData = null;
+  pointSets = await fetchPointSets(s);
+  pointSet = preferredSet(s, pointSets);
+  routeData = pointSets[pointSet];
+  // the routes as reviewed in Round 2, drawn beneath the current ones
+  if (pointSet === 'round2') prevRouteData = await fetchJSON(`./routes/round2/${s}_routes.json`);
   $('assessBtn').style.display = routeData ? 'inline-block' : 'none';
   refreshActivityStatus(s);
+}
+// Switch the open city to the other point set: what is on screen is saved first,
+// and each set resumes where it was left.
+async function setPointSet(set) {
+  if (!pointSets[set] || set === pointSet) return;
+  captureStage();
+  pointSet = set;
+  try { localStorage.setItem(POINTSET_KEY + slug, set); } catch {}
+  routeData = pointSets[set];
+  prevRouteData = set === 'round2' ? await fetchJSON(`./routes/round2/${slug}_routes.json`) : null;
+  loadResponses(slug);
+  assessIdx = 0;
+  assessMeasure = routeData.measures[0].key;
+  if (map && map.getSource('assess_prev'))
+    map.getSource('assess_prev').setData({ type: 'FeatureCollection', features: [] });
+  refreshActivityStatus(slug);
+  renderIntro();
+}
+
+// ---- carrying Round 2 answers onto the Round 2 points ----
+// The routes behind every point have changed since (directed routing), so a carried
+// answer is shown pre-selected but counts only once the rater confirms or changes it
+// (`pending`); `r2` keeps what was said in Round 2, exported as `r2_response`.
+// Part C and the free text are about the method, not the routes, so they carry as
+// they are. `points` false carries everything but Part A (a file from another point
+// set); `pendingB` false leaves Part B as answered (a file saved in Round 2C).
+function carryRound2(src, { points = true, pendingB = true } = {}) {
+  const r = blankResp();
+  r.rater = src.rater || '';
+  r.loadedFrom = src.loadedFrom || src.updated || '';
+  if (src.rankTracked) r.rankTracked = true;
+  const meas = new Set(routeData.measures.map(m => m.key));
+  const ids = new Set(routeData.points.map(p => String(p.id)));
+  if (points)
+    for (const [pid, cells] of Object.entries(src.points || {})) {
+      if (!ids.has(String(pid))) continue;
+      for (const [mk, a] of Object.entries(cells || {})) {
+        if (!meas.has(mk) || !a || !(a.ok || a.comment)) continue;
+        const ans = { ok: a.ok || '', issues: a.issues || [], dests: a.dests || [],
+                      comment: a.comment || '' };
+        (r.points[pid] || (r.points[pid] = {}))[mk] =
+          Object.assign({}, ans, { r2: Object.assign({}, ans), pending: true });
+      }
+    }
+  for (const [mk, o] of Object.entries(src.overall || {})) {
+    if (!meas.has(mk) || !o || (o.r === '' && !o.comment)) continue;
+    const ans = { r: o.r, issues: o.issues || [], dests: o.dests || [], comment: o.comment || '' };
+    r.overall[mk] = pendingB ? Object.assign({}, ans, { r2: Object.assign({}, ans), pending: true })
+                             : ans;
+  }
+  r.checklist = JSON.parse(JSON.stringify(src.checklist || {}));
+  r.freeText = Object.assign({}, src.freeText || {});
+  return r;
+}
+// carried answers still waiting to be confirmed, in Part A and Part B
+function pendingCount(r) {
+  r = r || resp;
+  let n = 0;
+  for (const p of Object.values(r.points || {}))
+    for (const a of Object.values(p)) if (a && a.pending) n++;
+  for (const o of Object.values(r.overall || {})) if (o && o.pending) n++;
+  return n;
+}
+// A Round 2 record left in this browser, offered when the Round 2 points are opened
+// with nothing answered yet. Only one saved after the archived routes were generated
+// can belong to those points (Helsinki's points were redrawn during Round 2).
+function round2BrowserRecord(s) {
+  const from = ((pointSets.round2 || {}).points_from || {}).generated;
+  let r = null;
+  try { r = JSON.parse(localStorage.getItem(R2_RESP_PREFIX + s)); } catch {}
+  if (!r || !from || !hasAnswers(Object.assign(blankResp(), r))) return null;
+  return r.updated && r.updated > from ? r : null;
 }
 
 // How each route keeps to the direction of one-way streets, stated so a rater can
@@ -2812,9 +2931,33 @@ function dismountCompareText(pt, c) {
   return diff > 0 ? `without dismounting: +${diff.toLocaleString()} m` : '';
 }
 
+// The Round 2 route: one solid, thin, opaque line in a colour used nowhere else,
+// with a white casing, offset to one side so it shows where the two routes coincide.
+// It is never dashed, so it cannot be read as a walked link, a contraflow casing, a
+// connection leg or a destination's snap -- all of which are dashed or dotted.
+const PREV_COLOR = '#5a4fcf';
 function ensureAssessLayers() {
   if (map.getSource('assess')) return;
   map.addSource('assess', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addSource('assess_prev', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  const prevVis = prevRouteShown() ? 'visible' : 'none';
+  const prevOffset = ['interpolate', ['linear'], ['zoom'], 11, 6, 14, 9, 17, 12];
+  map.addLayer({ id: 'assess_prev_casing', type: 'line', source: 'assess_prev',
+    filter: ['==', ['geometry-type'], 'LineString'],
+    layout: { visibility: prevVis, 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#fff', 'line-opacity': 0.9, 'line-offset': prevOffset,
+             'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 14, 4.5, 17, 5.5] } });
+  map.addLayer({ id: 'assess_prev', type: 'line', source: 'assess_prev',
+    filter: ['==', ['geometry-type'], 'LineString'],
+    layout: { visibility: prevVis, 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': PREV_COLOR, 'line-opacity': 1, 'line-offset': prevOffset,
+             'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 14, 2.5, 17, 3.5] } });
+  // where the Round 2 route ended: a hollow ring, unlike the filled current markers
+  map.addLayer({ id: 'assess_prev_dest', type: 'circle', source: 'assess_prev',
+    filter: ['==', ['geometry-type'], 'Point'],
+    layout: { visibility: prevVis },
+    paint: { 'circle-radius': 7, 'circle-color': 'rgba(0,0,0,0)',
+             'circle-stroke-color': PREV_COLOR, 'circle-stroke-width': 2.5 } });
   const colorExpr = ['match', ['get', 'cat'],
     'fresh_food_market', CAT_COLORS.fresh_food_market,
     'pt_frequent', CAT_COLORS.pt_frequent,
@@ -2887,6 +3030,13 @@ function wireAssessHover() {
     return c ? c.label : k;
   };
   const html = p => {
+    if (p.kind === 'prev')
+      return `<b>Round 2 route</b> to ${catLabel(p.cat).toLowerCase()}<br>` +
+             (p.dest ? 'where it ended<br>' : '') +
+             `${Math.round(p.net).toLocaleString()} m counted` +
+             (p.dm > 0 ? `, ${Math.round(p.dm).toLocaleString()} m of it walked` : '') +
+             '<br><span style="opacity:.75">Round 2 routing let routes ride against ' +
+             'one-way streets</span>';
     if (p.kind === 'origin')
       return `<b>Sample point ${routeData.points[assessIdx].id}</b>` +
              `<br>the location being assessed`;
@@ -2917,7 +3067,8 @@ function wireAssessHover() {
            `<br><span style="opacity:.75">route to ${catLabel(p.cat).toLowerCase()}</span>`;
   };
   for (const l of ['assess_origin', 'assess_dest', 'assess_ridden',
-                   'assess_dismount', 'assess_conn', 'assess_snap']) {
+                   'assess_dismount', 'assess_conn', 'assess_snap',
+                   'assess_prev', 'assess_prev_dest']) {
     map.on('mousemove', l, e => {
       if (!e.features.length) return;
       map.getCanvas().style.cursor = 'pointer';
@@ -2997,6 +3148,26 @@ function drawStep() {
     }
   }
   map.getSource('assess').setData({ type: 'FeatureCollection', features: feats });
+  // the same point's Round 2 routes for this scenario, when reviewing those points
+  const prev = [];
+  if (prevRouteData)
+    for (const c of routeData.categories) {
+      const rt = prevRouteFor(pt.id, assessMeasure, c.key);
+      if (!rt || !rt.ok) continue;
+      const props = { kind: 'prev', cat: c.key, net: rt.net, dm: rt.dm || 0 };
+      for (const sg of (rt.seg || []))
+        if (sg.c && sg.c.length > 1) {
+          prev.push({ type: 'Feature', properties: props,
+                      geometry: { type: 'LineString', coordinates: sg.c } });
+          if (prevRouteShown()) for (const co of sg.c) bounds.extend(co);
+        }
+      const end = rt.dest ? [rt.dest.lon, rt.dest.lat]
+        : rt.seg && rt.seg.length ? arrivalEnd(rt.seg) : null;
+      if (end) prev.push({ type: 'Feature', properties: Object.assign({ dest: 1 }, props),
+                           geometry: { type: 'Point', coordinates: end } });
+    }
+  if (map.getSource('assess_prev'))
+    map.getSource('assess_prev').setData({ type: 'FeatureCollection', features: prev });
   // annotate the origin and each destination directly on the map (HTML markers,
   // so no glyph server is needed for a self-contained site)
   assessLabels.forEach(mk => mk.remove());
@@ -3056,16 +3227,87 @@ const donePoint = id => new Set(routeData.measures.map(m => m.key)
   .filter(k => answered((resp.points[id] || {})[k])));
 const doneOverall = () => new Set(routeData.measures.map(m => m.key)
   .filter(k => answeredOverall(resp.overall[k])));
+const pendPoint = id => new Set(routeData.measures.map(m => m.key)
+  .filter(k => ((resp.points[id] || {})[k] || {}).pending));
+const pendOverall = () => new Set(routeData.measures.map(m => m.key)
+  .filter(k => (resp.overall[k] || {}).pending));
+
+// The note above a carried Round 2 answer: what was said then, and, while it still
+// waits, a Confirm button (changing the answer confirms it too).
+function carryNoteHTML(a, said) {
+  if (!a || !a.r2) return '';
+  return `<div class="carry${a.pending ? ' pending' : ''}" id="carryNote">` +
+    `Your Round 2 answer: <b>${said}</b>` +
+    (a.pending ? ` &mdash; the routes have been recalculated since, so please check it.
+      <button class="small" id="confirmBtn">Confirm</button> or change it below.` :
+      '') + '</div>';
+}
+function settleCarryNote(rec) {
+  const el = $('carryNote');
+  if (!el || (rec && rec.pending)) return;
+  el.classList.remove('pending');
+  const btn = $('confirmBtn');
+  if (btn) {
+    // drop the prompt and the button, keep "Your Round 2 answer: X"
+    const b = el.querySelector('b');
+    el.innerHTML = 'Your Round 2 answer: ' + (b ? b.outerHTML : '');
+  }
+}
+
+// How a route compares with the one reviewed in Round 2 at the same point, scenario
+// and destination type. Distances are both the indicator distance (`net`).
+function destAt(rt) {
+  if (rt.dest) return [rt.dest.lon, rt.dest.lat];
+  return rt.seg && rt.seg.length ? arrivalEnd(rt.seg) : null;
+}
+// The same destination within 25 m: destinations were re-derived with the network,
+// and a park's access point can shift a few metres along its edge
+function sameDest(a, b) {
+  const p = destAt(a), q = destAt(b);
+  if (!p || !q) return !p && !q;
+  return haversineM(p, q) <= 25;
+}
+function prevRouteFor(pointId, measure, cat) {
+  return prevRouteData && (prevRouteData.routes || []).find(
+    x => x.p === pointId && x.meas === measure && x.cat === cat);
+}
+function changeText(pt, c) {
+  if (!prevRouteData) return '';
+  const old = prevRouteFor(pt.id, assessMeasure, c.key);
+  const now = routeFor(pt.id, assessMeasure, c.key);
+  const fmt = rt => rt && rt.ok ? `${Math.round(rt.net).toLocaleString()} m` : 'no route';
+  const okOld = !!(old && old.ok), okNow = !!(now && now.ok);
+  if (!okOld && !okNow) return '<span class="r2-same">unchanged since Round 2 (no route)</span>';
+  const same = okOld && okNow && sameDest(old, now);
+  if (same && Math.abs(old.net - now.net) <= 1)
+    return '<span class="r2-same">unchanged since Round 2</span>';
+  return `<span class="r2-diff">Round 2: ${fmt(old)} &rarr; now ${fmt(now)}` +
+    (okOld && okNow && !same ? ', a different destination' : '') + '</span>';
+}
+
+// The Round 2 route, drawn beneath the current one while reviewing the Round 2 points
+const PREV_PREF = 'cyclingValidationShowRound2Route';
+function prevRouteShown() {
+  try { return localStorage.getItem(PREV_PREF) !== '0'; } catch { return true; }
+}
+function setPrevRouteShown(on) {
+  try { localStorage.setItem(PREV_PREF, on ? '1' : '0'); } catch { /* private mode */ }
+  for (const l of ['assess_prev_casing', 'assess_prev', 'assess_prev_dest'])
+    if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
+}
 
 // Progress feedback applied by class, not by re-rendering, so a part-typed
 // comment is never lost: shade what is answered, ring what to do next. The ring
 // only appears once the scenario on screen has been answered — until then the
 // thing to do is the question already in front of the rater — and lands on the
 // forward button when every scenario has an answer.
-function markProgress(done, current) {
+// `pending`: scenarios holding a carried Round 2 answer not yet confirmed, marked
+// apart from both unanswered and done.
+function markProgress(done, current, pending) {
   const btns = [...document.querySelectorAll('#measCtl button[data-meas]')];
   for (const b of btns) {
     b.classList.toggle('done', done.has(b.dataset.meas));
+    b.classList.toggle('pend', !!pending && pending.has(b.dataset.meas));
     b.classList.remove('next');
   }
   const fwd = $('nextBtn');
@@ -3091,10 +3333,12 @@ function stepHTML() {
     }).join('');
     const cmp = dismountCompareText(pt, c);
     const dir = directionText(pt, c);
+    const chg = changeText(pt, c);
     return `<tr><td class="l"><span class="dot" style="background:${CAT_COLORS[c.key] || '#888'}"></span>` +
            `${c.label}<div class="bd-x">${breakdownText(pt, c)}</div>` +
            (dir ? `<div class="dir-x">${dir}</div>` : '') +
-           (cmp ? `<div class="dm-x">${cmp}</div>` : '') + `</td>${cells}</tr>`;
+           (cmp ? `<div class="dm-x">${cmp}</div>` : '') +
+           (chg ? `<div class="r2-x">${chg}</div>` : '') + `</td>${cells}</tr>`;
   }).join('');
   const directed = routeData.routing === 'directed';
   // walking against the flow applies only where the scenario may dismount and the
@@ -3108,8 +3352,12 @@ function stepHTML() {
     : routeData.contraflow === 'prohibit'
     ? ' One-way streets: used only with the flow, not even walking the bike against it.'
     : ` One-way streets: ridden with the flow; against it the bike is pushed (dashed with a dark edge) and counted ×${DISMOUNT_W}.`;
+  // a Round 2 point moves only as far as the nearest current sample point
+  const moved = pt.snap_m > 5
+    ? `<div class="hintline">This point is ${Math.round(pt.snap_m)} m from where it was in
+       Round 2: the nearest point on the current street network.</div>` : '';
   return `
-    ${netBtnsHTML(assessMeasure)}
+    ${moved}${netBtnsHTML(assessMeasure)}
     <table class="rt"><thead><tr><th class="l">Distance (m)</th>` +
       routeData.measures.map(m =>
         `<th class="${m.key === assessMeasure ? 'selcol' : 'dim'}">${m.short}</th>`).join('') +
@@ -3129,11 +3377,17 @@ function stepHTML() {
         stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2 L11 6 L5 10"
         fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         direction of travel</span>` : ''}
+      ${prevRouteData ? `<label class="r2-tog" title="The route this point had in Round 2, before one-way streets were taken into account. Hover it on the map for its distance.">
+        <input type="checkbox" id="prevChk"${prevRouteShown() ? ' checked' : ''}>
+        <svg width="24" height="8"><line x1="1" y1="4" x2="23" y2="4" stroke="#fff"
+        stroke-width="5.5"/><line x1="1" y1="4" x2="23" y2="4" stroke="${PREV_COLOR}"
+        stroke-width="2.5"/></svg> Round 2 route</label>` : ''}
     </div>
     <div style="font-size:10px;color:#666;margin:2px 0 6px">
       Distance compared with the 2000 m / 5000 m threshold; penalties are incurred by higher-stress riding (×1.25) and dismount (walking; ×3). The no-dismount route (LSR) may not walk at all,
       so where it is longer or missing, that access depends on getting off and pushing the bike.${onewayRule} Dotted legs join the sample point and the
       destination to the network and count at face value. Selected network route is highlighted and displayed on the map; &ldquo;—&rdquo; = not reachable.</div>
+    ${carryNoteHTML(a, a.r2 ? (a.r2.ok === 'yes' ? 'Yes' : a.r2.ok === 'no' ? 'No' : 'no answer') : '')}
     <div class="q">
       <b>Under the assumptions of the selected &ldquo;${measLabel(assessMeasure)}&rdquo;
       network scenario &mdash; <span class="assume">${measAssume(assessMeasure)}</span>
@@ -3159,7 +3413,10 @@ function stepHTML() {
 
 // The response unit is the point *and* the network scenario: the same point is
 // judged once under each of the four, so the measures are compared within point.
-function captureResponse() {
+// `interacted`: the rater answered, ticked, typed or confirmed, which settles a
+// carried Round 2 answer; leaving the scenario or point (no interaction) keeps it
+// waiting to be confirmed.
+function captureResponse(interacted) {
   if (!routeData || !assessMeasure) return;
   const pt = routeData.points[assessIdx];
   if (!pt || !document.querySelector('input[name="ok"]')) return;
@@ -3175,7 +3432,10 @@ function captureResponse() {
     comment: ($('assessComment') || {}).value || '',
   };
   const cell = resp.points[pt.id] || (resp.points[pt.id] = {});
-  if (rec.ok || rec.issues.length || rec.dests.length || rec.comment) cell[assessMeasure] = rec;
+  const prev = cell[assessMeasure];
+  if (prev && prev.r2) rec.r2 = prev.r2;
+  if (prev && prev.pending && !interacted) rec.pending = true;
+  if (rec.ok || rec.issues.length || rec.dests.length || rec.comment || rec.r2) cell[assessMeasure] = rec;
   else delete cell[assessMeasure];
   saveResponses();
 }
@@ -3194,7 +3454,7 @@ function renderStep() {
   stepProgress(pt);
   $('assessBody').innerHTML = stepHTML();
   drawStep();
-  markProgress(donePoint(pt.id), assessMeasure);
+  markProgress(donePoint(pt.id), assessMeasure, pendPoint(pt.id));
   $('measCtl').onclick = e => {
     const b = e.target.closest('button[data-meas]');
     if (!b) return;
@@ -3209,13 +3469,18 @@ function renderStep() {
   // rather than waiting for the rater to navigate away — and a "No" only counts
   // once a reason is ticked, so the reasons are live too.
   const syncStep = () => {
-    captureResponse();
+    captureResponse(true);
     const rec = (resp.points[pt.id] || {})[assessMeasure] || {};
+    // a carried answer just changed or confirmed no longer waits: settled in place,
+    // without a re-render, so a comment being typed keeps its cursor
+    settleCarryNote(rec);
     $('issueBox').classList.toggle('need', needIssues(rec.ok === 'no', rec));
     markCommentNeed(rec.ok === 'no' ? rec : {});
-    markProgress(donePoint(pt.id), assessMeasure);
+    markProgress(donePoint(pt.id), assessMeasure, pendPoint(pt.id));
     stepProgress(pt);
   };
+  if ($('confirmBtn')) $('confirmBtn').onclick = syncStep;
+  if ($('prevChk')) $('prevChk').onchange = e => setPrevRouteShown(e.target.checked);
   const cur = (resp.points[pt.id] || {})[assessMeasure] || {};
   markCommentNeed(cur.ok === 'no' ? cur : {});
   for (const el of document.querySelectorAll('input[name="ok"]'))
@@ -3236,8 +3501,10 @@ function renderStep() {
     // soft nudge: say what is missing once, then let them go anyway
     if (n < nMeasures() && !nudged) {
       nudged = true;
+      const waiting = pendPoint(pt.id).size;
       $('nudge').textContent = `Only ${n} of ${nMeasures()} network scenarios answered ` +
-        'for this point — press again to continue anyway.';
+        'for this point' + (waiting ? ` (${waiting} Round 2 answer${waiting === 1 ? '' : 's'} ` +
+        'still to confirm)' : '') + ' — press again to continue anyway.';
       $('assessProg').textContent =
         `Point ${assessIdx + 1} of ${nPoints()} (${pt.q}) · ${n} of ${nMeasures()} ` +
         `networks answered · ${countA()} of ${nPoints() * nMeasures()} overall`;
@@ -3266,7 +3533,11 @@ const CSV_HEAD = ['rater', 'city', 'slug', 'codename', 'seed', 'generated', 'exp
   'issues', 'dest_types', 'comment'].concat(
   CSV_CATS.flatMap(c => [`${c}_m`, `${c}_path_m`]),
   // appended later, so readers of the original 32 columns are unaffected
-  ['rank_set', 'loaded_from', 'round']);
+  ['rank_set', 'loaded_from', 'round'],
+  // Round 2C point sets: which points; how far a Round 2 point moved onto the current
+  // network; the Round 2 answer carried onto it; and whether it has been confirmed
+  // (0 only in a Save progress file -- the final download needs every one confirmed)
+  ['point_set', 'snap_m', 'r2_response', 'confirmed']);
 
 // rd may be null when a city's routes JSON could not be re-read (export-all): the
 // answers still export, without the distance columns.
@@ -3276,7 +3547,7 @@ function csvRows(r, rd, stamp) {
                  slug: r.slug, codename: rd ? rd.codename : '',
                  seed: rd ? rd.seed : '', generated: rd ? rd.generated : '',
                  exported_at: stamp, loaded_from: r.loadedFrom || '',
-                 round: VALIDATION_ROUND };
+                 round: VALIDATION_ROUND, point_set: rd ? (rd.point_set || 'new') : '' };
   const measKeys = rd ? rd.measures.map(m => m.key) : Object.keys(MEASURE_UI);
 
   const pts = rd ? rd.points
@@ -3290,7 +3561,10 @@ function csvRows(r, rd, stamp) {
         response: a.ok || '',
         response_code: a.ok === 'yes' ? 1 : a.ok === 'no' ? -1 : '',
         issues: (a.issues || []).join('|'), dest_types: (a.dests || []).join('|'),
-        comment: a.comment || '' });
+        comment: a.comment || '',
+        snap_m: pt.snap_m === undefined ? '' : pt.snap_m,
+        r2_response: a.r2 ? a.r2.ok || '' : '',
+        confirmed: a.r2 ? (a.pending ? 0 : 1) : '' });
       for (const c of CSV_CATS) {
         const rt = rd && (rd.routes || []).find(
           x => x.p === pt.id && x.meas === mk && x.cat === c);
@@ -3308,7 +3582,9 @@ function csvRows(r, rd, stamp) {
       response: code === '' ? '' : (TRI.find(t => t[0] === code) || ['', ''])[1].toLowerCase(),
       response_code: code,
       issues: (o.issues || []).join('|'), dest_types: (o.dests || []).join('|'),
-      comment: o.comment || '' }));
+      comment: o.comment || '',
+      r2_response: o.r2 && o.r2.r !== undefined ? o.r2.r : '',
+      confirmed: o.r2 ? (o.pending ? 0 : 1) : '' }));
   }
 
   for (const g of CHECKLIST) {
@@ -3409,6 +3685,13 @@ function parseCSV(text) {
     .map(r => Object.fromEntries(head.map((h, i) => [h, r[i] === undefined ? '' : r[i]])));
 }
 
+// a carried Round 2 answer survives a Save progress / Load round trip
+function carriedFromRow(rec, x, r2) {
+  if (x.confirmed === undefined || x.confirmed === '') return;
+  rec.r2 = r2(x.r2_response || '');
+  if (x.confirmed === '0') rec.pending = true;
+}
+
 // The inverse of csvRows: one city's rows back into a response record.
 function rowsToResp(rows) {
   const r = blankResp();
@@ -3424,11 +3707,13 @@ function rowsToResp(rows) {
       const cell = r.points[x.point_id] || (r.points[x.point_id] = {});
       cell[x.network_key] = { ok: x.response, issues: list(x.issues),
                               dests: list(x.dest_types), comment: x.comment };
+      carriedFromRow(cell[x.network_key], x, v => ({ ok: v }));
     } else if (x.section === 'network_overall') {
       if (x.response_code === '' && !x.issues && !x.comment) continue;
       r.overall[x.network_key] = {
         r: x.response_code === '' ? '' : Number(x.response_code),
         issues: list(x.issues), dests: list(x.dest_types), comment: x.comment };
+      carriedFromRow(r.overall[x.network_key], x, v => ({ r: v === '' ? '' : Number(v) }));
     } else if (x.section === 'checklist') {
       const st = r.checklist[x.item_group] ||
         (r.checklist[x.item_group] = { order: [], items: {} });
@@ -3463,41 +3748,71 @@ async function loadResponsesFile(file) {
   const bySlug = {};
   for (const x of rows) (bySlug[x.slug] || (bySlug[x.slug] = [])).push(x);
   const loaded = [], skipped = [];
+  let switchTo = null;
   for (const [s, rs] of Object.entries(bySlug)) {
     const name = attr(rs[0].city || s);  // from the file, so escaped before display
-    let rd = s === slug ? routeData : null;
-    if (!rd && CITY_SLUGS.includes(s)) {
-      try { const res = await fetch(`./routes/${s}_routes.json`); if (res.ok) rd = await res.json(); }
-      catch {}
-    }
-    if (!rd) { skipped.push(`${name}: not a city in this activity`); continue; }
-    // answers are keyed by point number, so they only mean anything against the
-    // same sample of points
-    if (String(rd.seed) !== rs[0].seed || rd.generated !== rs[0].generated) {
-      skipped.push(`${name}: the file was saved against a different set of sample ` +
-        `points (${attr(rs[0].generated) || 'unknown date'}) from the one now published ` +
-        `(${rd.generated}), so its answers would land on the wrong points`);
-      continue;
-    }
-    const rec = rowsToResp(rs);
-    let cur = null;
-    try { cur = JSON.parse(localStorage.getItem(respKey(s))); } catch {}
+    const sets = s === slug ? pointSets
+      : CITY_SLUGS.includes(s) ? await fetchPointSets(s) : { new: null, round2: null };
+    if (!sets.new && !sets.round2) { skipped.push(`${name}: not a city in this activity`); continue; }
+    // Answers are keyed by point number, so they only mean anything against the same
+    // sample of points: the file's stamp says which. A Round 2 file belongs on the
+    // Round 2 points, where its answers wait to be confirmed against the new routes.
+    const gen = rs[0].generated, seed = rs[0].seed;
+    const same = rd => rd && String(rd.seed) === seed && rd.generated === gen;
+    let set, mode;
+    if (same(sets.new)) { set = 'new'; mode = 'as-is'; }
+    else if (same(sets.round2)) { set = 'round2'; mode = 'as-is'; }
+    else if (sets.round2 && (sets.round2.points_from || {}).generated === gen) {
+      set = 'round2'; mode = 'carry';
+    } else { set = preferredSet(s, sets); mode = 'no-points'; }
+    const rd = sets[set];
+    const prevData = routeData;
+    routeData = rd;  // carryRound2 checks points and scenarios against this set
+    let rec = rowsToResp(rs);
+    if (mode === 'carry') rec = carryRound2(rec);
+    // a file saved in Round 2C carries a settled Part B; an older one waits for review
+    else if (mode === 'no-points') rec = carryRound2(rec, { points: false,
+                                                           pendingB: rs[0].round !== '2C' });
+    routeData = prevData;
+    rec.slug = s;
+    const cur = storedResp(s, set);
+    // only Parts B and C came across, so the point answers already here are kept
+    if (mode === 'no-points' && cur) rec.points = cur.points || {};
     if (hasAnswers(cur)) {
+      const what = mode === 'no-points' ? 'Parts B and C, and the comments,' : 'them';
       const ok = confirm(`This browser already holds answers for ${name} ` +
-        `(${recordCounts(cur)}).\n\nReplace them with the answers in the file ` +
-        `(${recordCounts(rec)})?\n\nThe answers now in this browser are kept as a ` +
+        `(${POINTSET_LABEL[set]}: ${recordCounts(cur)}).\n\nReplace ${what} with the ` +
+        `answers in the file?\n\nThe answers now in this browser are kept as a ` +
         `backup copy here, not deleted.`);
       if (!ok) { skipped.push(`${name}: kept the answers already in this browser`); continue; }
       try { localStorage.setItem(`${BACKUP_PREFIX}${s}:${new Date().toISOString()}`,
                                  JSON.stringify(cur)); } catch {}
     }
     rec.updated = new Date().toISOString();
-    try { localStorage.setItem(respKey(s), JSON.stringify(rec)); }
+    try { localStorage.setItem(respKey(s, set), JSON.stringify(rec)); }
     catch { skipped.push(`${name}: this browser would not store it`); continue; }
     // the rater name is held globally and wins on load, so carry the file's across
     if (rec.rater) try { localStorage.setItem(RATER_KEY, rec.rater); } catch {}
-    loaded.push(s === slug ? `${name} (${recordCounts(rec)})`
-      : `${name} (${recordCounts(rec)}) &mdash; choose that city to continue it`);
+    // the city opens on the set its answers went to
+    try { localStorage.setItem(POINTSET_KEY + s, set); } catch {}
+    if (s === slug && set !== pointSet) switchTo = set;
+    const waiting = pendingCount(rec);
+    const note = [
+      sets.round2 ? `into &ldquo;${POINTSET_LABEL[set]}&rdquo;` : '',
+      waiting ? `${waiting} Round 2 answer${waiting === 1 ? '' : 's'} to check and confirm` : '',
+      mode === 'no-points' ? `its point answers were saved against a different set of ` +
+        `sample points (${attr(gen) || 'unknown date'}) and would land on the wrong points, ` +
+        `so only Parts B and C and the comments were loaded` : '',
+    ].filter(Boolean).join('; ');
+    loaded.push(`${name} (${recordCounts(rec)}${note ? '; ' + note : ''})` +
+      (s === slug ? '' : ' &mdash; choose that city to continue it'));
+  }
+  if (switchTo) {
+    pointSet = switchTo;
+    routeData = pointSets[switchTo];
+    prevRouteData = switchTo === 'round2' ? await fetchJSON(`./routes/round2/${slug}_routes.json`) : null;
+    assessIdx = 0;
+    assessMeasure = routeData.measures[0].key;
   }
   if (bySlug[slug] && loaded.length) loadResponses(slug);
   loadMessage = [loaded.length ? `Loaded ${loaded.join('; ')}.` : '',
@@ -3561,6 +3876,7 @@ function renderIntro() {
       in another browser or computer, or to hand the task to a colleague, use
       <b>Save progress</b> to download a file, then <b>Load saved responses</b> there.</p>
     </div>
+    ${pointSetHTML()}
     <fieldset><legend>Your name or initials</legend>
       <input type="text" id="raterName" value="${attr(resp.rater || '')}"
              placeholder="recorded against every response">
@@ -3585,6 +3901,22 @@ function renderIntro() {
     ${loadMessage ? `<div class="nudge" id="loadMsg">${loadMessage}</div>` : ''}
     <div class="nav"><button class="small" id="exitBtn">Exit activity</button></div>`;
   loadMessage = '';
+  for (const el of document.querySelectorAll('input[name="pointset"]'))
+    el.onchange = () => { captureRater(); setPointSet(el.value); };
+  if ($('fromBrowserBtn')) $('fromBrowserBtn').onclick = () => {
+    const src = round2BrowserRecord(slug);
+    if (!src) return;
+    const rec = carryRound2(src);
+    rec.slug = slug;
+    rec.updated = new Date().toISOString();
+    try { localStorage.setItem(respKey(slug), JSON.stringify(rec)); } catch {}
+    loadResponses(slug);
+    const waiting = pendingCount(rec);
+    loadMessage = `Brought in your Round 2 answers from this browser (${recordCounts(rec)}; ` +
+      `${waiting} to check and confirm). Your Round 2 record is left as it was.`;
+    refreshActivityStatus(slug);
+    renderIntro();
+  };
   $('raterName').oninput = captureRater;
   $('saveBtn').onclick = () => { captureRater(); downloadCSV(assessmentCSV(), progressFileName()); };
   $('loadBtn').onclick = () => { captureRater(); $('loadFile').click(); };
@@ -3595,6 +3927,33 @@ function renderIntro() {
     goStage('A');
   };
   $('exitBtn').onclick = () => { captureRater(); exitAssessment(); };
+}
+// The choice between the city's two point sets, with where each stands; shown only
+// for a city that has the Round 2 points.
+function pointSetHTML() {
+  if (!pointSets.round2 || !pointSets.new) return '';
+  const status = set => {
+    const r = Object.assign(blankResp(), storedResp(slug, set) || {});
+    const waiting = pendingCount(r);
+    if (!hasAnswers(r) && !waiting) return 'not yet started';
+    return `${countAnyA(r)} point answers` + (waiting ? `, ${waiting} to confirm` : '');
+  };
+  const opt = (set, desc) => `<label class="ps-opt"><input type="radio" name="pointset"
+      value="${set}"${set === pointSet ? ' checked' : ''}> <b>${POINTSET_LABEL[set]}</b>
+      <span class="ps-st">${status(set)}</span><br><span class="ps-d">${desc}</span></label>`;
+  const fromBrowser = pointSet === 'round2' && !hasAnswers(resp) && !pendingCount()
+    && round2BrowserRecord(slug);
+  const hasR2Local = pointSet === 'new' && round2BrowserRecord(slug);
+  return `<fieldset id="pointSetBox"><legend>Which points?</legend>
+    ${opt('new', `${pointSets.new.points.length} points drawn for this round.`)}
+    ${opt('round2', `The ${pointSets.round2.points.length} points reviewed in Round 2, with
+      their routes recalculated. Reviewed Round 2? Load your Round 2 file below and your
+      answers come back for you to check and confirm, with each Round 2 route shown.`)}
+    ${fromBrowser ? `<div class="nav"><button class="small" id="fromBrowserBtn">Bring in my
+      Round 2 answers from this browser</button></div>` : ''}
+    ${hasR2Local ? `<div class="hintline">This browser holds your Round 2 answers for this
+      city: choose <b>Same points as Round 2</b> to continue from them.</div>` : ''}
+    </fieldset>`;
 }
 function captureRater() {
   const el = $('raterName');
@@ -3626,6 +3985,7 @@ function renderOverall() {
       <span class="assume">${measAssume(assessMeasure)}</span> &mdash;
       sufficiently accurate?</b>
       <div class="yn">${opts}</div></div>
+    ${carryNoteHTML(o, o.r2 ? ((YN.find(([v]) => String(v) === String(o.r2.r)) || ['', 'no answer'])[1]) : '')}
     <fieldset id="issueBox" class="${needIssues(isNo, o) ? 'need' : ''}"
       style="display:${isNo ? 'block' : 'none'}">
       <legend>Please select one or more reasons</legend>${issuesHTML(o)}</fieldset>
@@ -3636,7 +3996,7 @@ function renderOverall() {
       <button class="small" id="prevBtn">Back to Part A</button>
       <button class="small" id="nextBtn">Go to Part C</button>
     </div>`;
-  markProgress(done, assessMeasure);
+  markProgress(done, assessMeasure, pendOverall());
   $('measCtl').onclick = e => {
     const b = e.target.closest('button[data-meas]');
     if (!b) return;
@@ -3648,8 +4008,9 @@ function renderOverall() {
   // A complete answer moves on to the next unanswered scenario; a "No" waits
   // where it is until a reason is ticked, exactly as Part A does.
   const syncOverall = advance => {
-    captureOverall();
+    captureOverall(true);
     const rec = resp.overall[assessMeasure] || {};
+    settleCarryNote(rec);
     $('issueBox').classList.toggle('need', needIssues(Number(rec.r) === -1, rec));
     markCommentNeed(Number(rec.r) === -1 ? rec : {});
     const state = doneOverall();
@@ -3661,8 +4022,9 @@ function renderOverall() {
       renderOverall();
       return;
     }
-    markProgress(state, assessMeasure);
+    markProgress(state, assessMeasure, pendOverall());
   };
+  if ($('confirmBtn')) $('confirmBtn').onclick = () => syncOverall(true);
   for (const el of document.querySelectorAll(`input[name="ov_${assessMeasure}"]`))
     el.onchange = () => {
       const isNo = Number(el.value) === -1;
@@ -3678,7 +4040,9 @@ function renderOverall() {
   $('prevBtn').onclick = () => { captureOverall(); goStage('A'); };
   $('nextBtn').onclick = () => { captureOverall(); goStage('C'); };
 }
-function captureOverall() {
+// `interacted` as for captureResponse: only an answer, a tick, typing or Confirm
+// settles a carried Round 2 verdict
+function captureOverall(interacted) {
   if (!routeData) return;
   for (const m of routeData.measures) {
     const el = document.querySelector(`input[name="ov_${m.key}"]:checked`);
@@ -3689,7 +4053,10 @@ function captureOverall() {
     const r = el ? Number(el.value) : '';
     const why = r === -1 ? collectReasons() : { issues: [], dests: [] };
     const rec = { r, issues: why.issues, dests: why.dests, comment: ta ? ta.value : '' };
-    if (rec.r !== '' || rec.comment || rec.issues.length) resp.overall[m.key] = rec;
+    const prev = resp.overall[m.key];
+    if (prev && prev.r2) rec.r2 = prev.r2;
+    if (prev && prev.pending && !interacted) rec.pending = true;
+    if (rec.r !== '' || rec.comment || rec.issues.length || rec.r2) resp.overall[m.key] = rec;
     else delete resp.overall[m.key];
   }
   saveResponses();
@@ -3873,8 +4240,9 @@ function exitAssessment() {
   assessLabels = [];
   assessStage = 'start';
   if (!map) return;
-  if (map.getSource('assess'))
-    map.getSource('assess').setData({ type: 'FeatureCollection', features: [] });
+  for (const src of ['assess', 'assess_prev'])
+    if (map.getSource(src))
+      map.getSource(src).setData({ type: 'FeatureCollection', features: [] });
   // restore the layers the assessment hid or switched on
   if (preAssessLayers) {
     $('destChk').checked = preAssessLayers.dest;
