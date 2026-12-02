@@ -646,6 +646,7 @@
             <div><label for="rkConcept">Destination</label><select id="rkConcept"></select></div>
             <div><label for="rkVariant">Includes</label><select id="rkVariant"></select></div>
             <div><label for="rkNetwork">Network</label><select id="rkNetwork"></select></div>
+            <div id="rkSortWrap"><label for="rkSort">Sort by</label><select id="rkSort"></select></div>
           </div>
           <div class="cmp-bar">
             <span class="cmp-note">Box plots are shown for distance measures, summarised over each city's populated 100 m grid cells. Each box spans the 25th to 75th percentile of a city's cells, where the middle half of them lie; the line inside it is the median (50th percentile).</span>
@@ -4979,7 +4980,7 @@ function compareCSV(delim = ',') {
 }
 
 // ---- ranking view: grid-cell box plots ----
-const rk = { measure: 'avg', concept: 'food', variant: 'strict', net: 'safe_' };
+const rk = { measure: 'avg', concept: 'food', variant: 'strict', net: 'safe_', sort: 'extra' };
 let rkCurrent = null;
 const RK = {
   W: 960, L: 200, R: 64, top: 92, row: 30, box: 14,
@@ -4988,13 +4989,26 @@ const RK = {
   grid: '#ececec', ink: '#222', muted: '#666',
   font: "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
 };
+// 'pair' sets each city's without-dismount (ride_) box beside its with-dismount
+// (safe_) box; it is a network choice of the average-distance measure only
+const RK_PAIR = 'pair';
+const RK_PAIR_NETS = ['ride_', 'safe_'];
+const rkIsPair = (o = rk) => o.measure !== 'extra' && o.net === RK_PAIR;
+// the name the chart is saved under; for the pair, a name for both columns
 function rkColumn(o = rk) {
   const ind = CMP_CONCEPTS[o.concept][o.variant];
-  return o.measure === 'extra' ? `avg_cycle_extra_dmgap_${ind}` : `avg_cycle_dist_${o.net}${ind}`;
+  if (o.measure === 'extra') return `avg_cycle_extra_dmgap_${ind}`;
+  return rkIsPair(o) ? `avg_cycle_dist_ride_vs_safe_${ind}` : `avg_cycle_dist_${o.net}${ind}`;
+}
+// the grid columns drawn: two for the pair, otherwise one
+function rkColumns(o = rk) {
+  if (!rkIsPair(o)) return [rkColumn(o)];
+  const ind = CMP_CONCEPTS[o.concept][o.variant];
+  return RK_PAIR_NETS.map(n => `avg_cycle_dist_${n}${ind}`);
 }
 function rkHas(o) {
-  const col = rkColumn(o);
-  return CITY_SLUGS.some(s => (manifests[s].grid_stats || {})[col]);
+  const cols = rkColumns(o);
+  return CITY_SLUGS.some(s => cols.every(c => (manifests[s].grid_stats || {})[c]));
 }
 // ---- indicator pickers, shared by the Ranking and City contrast views ----
 // `dims` lists each choice's options, outermost first: when the current selection has
@@ -5024,11 +5038,54 @@ function pickFix(state, dims, has, keep) {
   if (found) Object.assign(state, found);
   else if (keep) pickFix(state, dims, has, null);
 }
-const RK_DIMS = { measure: ['avg', 'extra'], variant: ['strict', 'lenient'], net: CMP_NETS,
-                  concept: STANDARD_CONCEPTS };
+const RK_DIMS = { measure: ['avg', 'extra'], variant: ['strict', 'lenient'],
+                  net: [RK_PAIR, ...CMP_NETS], concept: STANDARD_CONCEPTS };
 function rkAvailable(fixed) { return pickAvailable(rk, fixed, RK_DIMS, rkHas); }
 function rkFix(keep) { pickFix(rk, RK_DIMS, rkHas, keep); }
+// How the paired chart is ordered, smallest first, as the single-network ranking puts
+// the shortest distance on top.  Each sort ranks by a population-weighted value (also
+// shown in the chart's right-hand column) and breaks ties by the matching median cell.
+// The extra distance (avg_cycle_extra_dmgap_<ind>) pairs the two routes cell by cell
+// where a destination is reached both ways, so unlike the difference between the two
+// boxes it is not shifted by cells that reach one only with dismount.
+const rkMean = (a, b) => a === null || b === null ? null : (a + b) / 2;
+const RK_SORTS = {
+  extra: { label: 'Extra distance with no dismount', head: 'Extra distance',
+           ranked: 'extra distance ridden to avoid dismounting',
+           value: h => h.extra, tie: h => h.extraMed, fmt: v => rkSigned(v) },
+  ride:  { label: 'Distance, no dismount', head: 'No dismount',
+           ranked: 'average distance with no dismount',
+           value: h => h.ride.pop, tie: h => h.ride.st.med, fmt: v => rkM(v) },
+  safe:  { label: 'Distance, dismount allowed', head: 'Dismount allowed',
+           ranked: 'average distance with dismount allowed',
+           value: h => h.safe.pop, tie: h => h.safe.st.med, fmt: v => rkM(v) },
+  both:  { label: 'Distance, both combined', head: 'Combined',
+           ranked: 'average distance, no dismount and dismount allowed combined',
+           value: h => rkMean(h.ride.pop, h.safe.pop), tie: h => rkMean(h.ride.st.med, h.safe.st.med),
+           fmt: v => rkM(v) },
+};
+function rankingPairData() {
+  const [rideCol, safeCol] = rkColumns(), have = [], missing = [];
+  const cat = cmpParseColumn(safeCol).cat;
+  const extraCol = `avg_cycle_extra_dmgap_${cat}`;
+  for (const s of CITY_SLUGS) {
+    const gs = manifests[s].grid_stats || {};
+    if (!gs[rideCol] || !gs[safeCol]) { missing.push(manifests[s].name); continue; }
+    const ride = { st: gs[rideCol], pop: cmpValue(s, rideCol) };
+    const safe = { st: gs[safeCol], pop: cmpValue(s, safeCol) };
+    have.push({ slug: s, name: cmpCityName(s, cat), ride, safe,
+                extra: cmpValue(s, extraCol), extraMed: gs[extraCol] ? gs[extraCol].med : null,
+                gap: ride.st.med - safe.st.med,
+                popGap: ride.pop === null || safe.pop === null ? null : ride.pop - safe.pop });
+  }
+  const sort = RK_SORTS[rk.sort] || RK_SORTS.extra, key = v => v ?? Infinity;
+  have.sort((a, b) => key(sort.value(a)) - key(sort.value(b)) || key(sort.tie(a)) - key(sort.tie(b))
+    || a.name.localeCompare(b.name));
+  return { pair: true, sort, col: rkColumn(), cols: [rideCol, safeCol], have, missing: missing.sort(),
+           notes: cmpRedefinitionNotes(have.map(h => h.slug), [cat]) };
+}
 function rankingData() {
+  if (rkIsPair()) return rankingPairData();
   const col = rkColumn(), have = [], missing = [], cat = cmpParseColumn(col).cat;
   for (const s of CITY_SLUGS) {
     const st = (manifests[s].grid_stats || {})[col];
@@ -5110,12 +5167,6 @@ function rankingSVG({ col, have, missing, notes = [] }) {
     o.push(`<line x1="${x(s.med)}" x2="${x(s.med)}" y1="${cy - bh - 1}" y2="${cy + bh + 1}" stroke="${RK.median}" stroke-width="2.5"/>`);
     if (h.pop !== null)
       o.push(`<circle cx="${x(h.pop)}" cy="${cy}" r="5" fill="${RK.accent}" stroke="#fff" stroke-width="2"/>`);
-    if (s.n_high)
-      o.push(t(x(Math.max(s.hi, h.pop ?? 0)) + 9, cy + 3.5, `+${s.n_high.toLocaleString('en')}`,
-        `font-size="10" fill="${RK.muted}"`));
-    if (s.n_low && x(s.lo) - L > 30)
-      o.push(t(x(s.lo) - 8, cy + 3.5, `+${s.n_low.toLocaleString('en')}`,
-        `font-size="10" text-anchor="end" fill="${RK.muted}"`));
     o.push('</g>');
   });
   // legend
@@ -5129,7 +5180,7 @@ function rankingSVG({ col, have, missing, notes = [] }) {
   o.push(`<line x1="${wx}" x2="${wx + 30}" y1="${y}" y2="${y}" stroke="${RK.whisker}" stroke-width="1.5"/>`);
   o.push(`<line x1="${wx}" x2="${wx}" y1="${y - 5}" y2="${y + 5}" stroke="${RK.whisker}" stroke-width="1.5"/>`);
   o.push(`<line x1="${wx + 30}" x2="${wx + 30}" y1="${y - 5}" y2="${y + 5}" stroke="${RK.whisker}" stroke-width="1.5"/>`);
-  o.push(lt(56, y, 'Whiskers: furthest cells within 1.5 × the 25th–75th percentile range beyond the box · +N: cells further out'));
+  o.push(lt(56, y, 'Whiskers: furthest cells within 1.5 × the 25th–75th percentile range beyond the box'));
   y += 24;
   o.push(`<circle cx="31" cy="${y}" r="5" fill="${RK.accent}" stroke="#fff" stroke-width="2"/>`);
   o.push(lt(56, y, 'Population-weighted city average (the value in the table view)'));
@@ -5158,6 +5209,146 @@ function rankingSVG({ col, have, missing, notes = [] }) {
     `font-family="${RK.font}" role="img" aria-label="${cmpEsc(title)}">` +
     `<rect width="${W}" height="${H}" fill="#fff"/>${o.join('')}</svg>`;
 }
+// ---- ranking, paired: without vs with dismount ----
+// Series hues are slots 1 (blue) and 4 (amber) of the dataviz reference palette: they
+// pass its colour-vision checks as a pair (ΔE ≥ 29 under each simulation).  Amber is
+// under 3:1 on white, so each series is also named in the legend and the tooltip table.
+const RK_SERIES = {
+  ride_: { color: '#2a78d6', label: 'No dismount', desc: 'ridden the whole way on low-stress streets (LTS 1–2)' },
+  safe_: { color: '#eda100', label: 'Dismount allowed', desc: 'walking the bike where a footway is the only low-stress link' },
+};
+const rkSigned = n => n === null ? '—'
+  : `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(n)).toLocaleString('en')} m`;
+function rkPairTipLines(h) {
+  const r = h.ride, s = h.safe;
+  const both = f => [f(r), f(s)];
+  const beyond = x => (x.st.n_low + x.st.n_high).toLocaleString('en');
+  return [
+    h.extra === null ? 'Extra distance with no dismount: not available'
+      : `Extra distance with no dismount: ${rkM(h.extra)} (population-weighted)`,
+    h.name,
+    ...(h.extraMed === null ? [] : [`Median cell's extra distance: ${rkM(h.extraMed)} · ` +
+      'both among cells that reach a destination both ways']),
+    { head: ['', RK_SERIES.ride_.label, RK_SERIES.safe_.label, 'Difference'],
+      rows: [
+        ['Median (50th percentile) cell', ...both(x => rkM(x.st.med)), rkSigned(h.gap)],
+        ['25th–75th percentile of cells', ...both(x => `${rkM(x.st.q1)} – ${rkM(x.st.q3)}`), ''],
+        ['Whiskers', ...both(x => `${rkM(x.st.lo)} – ${rkM(x.st.hi)}`), ''],
+        ['Cells beyond whiskers', ...both(beyond), ''],
+        ['Population-weighted average', ...both(x => x.pop === null ? '—' : rkM(x.pop)), rkSigned(h.popGap)],
+        ['Grid cells with a value', ...both(x => x.st.n.toLocaleString('en')),
+         rkSigned(r.st.n - s.st.n).replace(' m', '')],
+      ] },
+  ];
+}
+function rkPairAria(h) {
+  const lines = rkPairTipLines(h), tbl = lines.at(-1);
+  return [lines[1], lines[0], ...lines.slice(2, -1), ...tbl.rows.map(([k, a, b, d]) =>
+    `${k}: ${a} with no dismount, ${b} with dismount allowed${d ? `, difference ${d}` : ''}`)].join('; ');
+}
+function rankingPairSVG({ have, missing, sort, notes = [] }) {
+  const W = RK.W, L = RK.L, R = 140, top = 138, row = 46, bh = 6, off = 8;
+  const d = describeColumn(rkColumns()[1]);
+  const title = `Average cycling distance to the nearest destination: ${d.label}`;
+  const sub = 'Low stress (LTS 1–2) routing: no dismount vs dismount allowed';
+  const sub2 = 'Distribution across populated 100 m grid cells · cities ranked by population-weighted ' +
+    `${sort.ranked}, smallest at top`;
+  const { max, step } = rkNiceMax(Math.max(...have.flatMap(h =>
+    [h.ride, h.safe].map(x => Math.max(x.st.hi, x.pop ?? 0)))));
+  const pw = W - L - R;
+  const x = v => +(L + Math.max(0, Math.min(max, v)) / max * pw).toFixed(1);
+  const yAxis = top + have.length * row + 4;
+  const t = (xx, yy, text, attrs = '') => `<text x="${xx}" y="${yy}" ${attrs}>${cmpEsc(text)}</text>`;
+  const o = [];
+  o.push(t(16, 26, title, `font-size="16" font-weight="600" fill="${RK.ink}"`));
+  o.push(t(16, 48, sub, `font-size="12.5" fill="#444"`));
+  o.push(t(16, 66, sub2, `font-size="12" fill="${RK.muted}"`));
+  // series key above the data it names, one series per line in the order drawn
+  RK_PAIR_NETS.forEach((n, i) => {
+    const c = RK_SERIES[n], ky = 86 + i * 20;
+    o.push(`<rect x="16" y="${ky}" width="22" height="12" rx="2" fill="${c.color}" fill-opacity="0.55" stroke="${c.color}" stroke-width="1.2"/>`);
+    o.push(t(46, ky + 10, `${c.label}: ${c.desc}`, `font-size="12" fill="${RK.ink}"`));
+  });
+  for (let v = 0; v <= max + 1e-9; v += step) {
+    o.push(`<line x1="${x(v)}" x2="${x(v)}" y1="${top - 6}" y2="${yAxis}" stroke="${RK.grid}" stroke-width="1"/>`);
+    o.push(t(x(v), yAxis + 16, Math.round(v).toLocaleString('en'),
+      `font-size="11" text-anchor="middle" fill="${RK.muted}"`));
+  }
+  o.push(`<line x1="${L}" x2="${L + pw}" y1="${yAxis}" y2="${yAxis}" stroke="#bbb" stroke-width="1"/>`);
+  o.push(t(L + pw / 2, yAxis + 34, 'Average distance to nearest (m)',
+    `font-size="11.5" text-anchor="middle" fill="${RK.ink}"`));
+  o.push(t(W - 16, top - 10, sort.head, `font-size="11" text-anchor="end" fill="${RK.muted}"`));
+  const box = (cy, st, pop, color) => {
+    const parts = [];
+    const whisk = (a, b) => `<line x1="${x(a)}" x2="${x(b)}" y1="${cy}" y2="${cy}" stroke="${color}" stroke-width="1.5"/>`;
+    const cap = v => `<line x1="${x(v)}" x2="${x(v)}" y1="${cy - 4}" y2="${cy + 4}" stroke="${color}" stroke-width="1.5"/>`;
+    parts.push(whisk(st.lo, st.q1), whisk(st.q3, st.hi), cap(st.lo), cap(st.hi));
+    parts.push(`<rect x="${x(st.q1)}" y="${cy - bh}" width="${Math.max(1.5, x(st.q3) - x(st.q1))}" height="${bh * 2}" rx="2" ` +
+      `fill="${color}" fill-opacity="0.55" stroke="${color}" stroke-width="1.2"/>`);
+    parts.push(`<line x1="${x(st.med)}" x2="${x(st.med)}" y1="${cy - bh - 1}" y2="${cy + bh + 1}" stroke="${RK.median}" stroke-width="2.5"/>`);
+    if (pop !== null)
+      parts.push(`<circle cx="${x(pop)}" cy="${cy}" r="4.5" fill="${RK.accent}" stroke="#fff" stroke-width="1.5"/>`);
+    return parts.join('');
+  };
+  have.forEach((h, i) => {
+    const cy = top + i * row + row / 2;
+    o.push(`<g class="rk-row" data-slug="${h.slug}" tabindex="0" aria-label="${cmpEsc(rkPairAria(h))}">`);
+    o.push(`<rect class="rk-hit" x="0" y="${cy - row / 2}" width="${W}" height="${row}" fill="transparent"/>`);
+    if (i) o.push(`<line x1="16" x2="${W - 16}" y1="${cy - row / 2}" y2="${cy - row / 2}" stroke="#f3f3f3" stroke-width="1"/>`);
+    o.push(t(L - 12, cy + 4, h.name, `font-size="12.5" text-anchor="end" fill="${RK.ink}"`));
+    o.push(box(cy - off, h.ride.st, h.ride.pop, RK_SERIES.ride_.color));
+    o.push(box(cy + off, h.safe.st, h.safe.pop, RK_SERIES.safe_.color));
+    const v = sort.value(h);
+    o.push(t(W - 16, cy + 4, v === null ? '—' : sort.fmt(v),
+      `font-size="12" text-anchor="end" font-weight="600" fill="${RK.ink}"`));
+    o.push('</g>');
+  });
+  // anatomy legend, as the single-network chart, drawn in the no-dismount hue
+  let y = yAxis + 64;
+  const c = RK_SERIES.ride_.color;
+  const lt = (xx, yy, text) => t(xx, yy + 4, text, `font-size="11.5" fill="${RK.ink}"`);
+  o.push(`<rect x="16" y="${y - 6}" width="30" height="12" rx="2" fill="${c}" fill-opacity="0.55" stroke="${c}" stroke-width="1.2"/>`);
+  o.push(`<line x1="29" x2="29" y1="${y - 7}" y2="${y + 7}" stroke="${RK.median}" stroke-width="2.5"/>`);
+  o.push(lt(56, y, 'Box: 25th to 75th percentile of grid cells, where the middle half of them lie · dark line: median (50th percentile) cell'));
+  y += 24;
+  o.push(`<line x1="16" x2="46" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.5"/>`);
+  o.push(`<line x1="16" x2="16" y1="${y - 4}" y2="${y + 4}" stroke="${c}" stroke-width="1.5"/>`);
+  o.push(`<line x1="46" x2="46" y1="${y - 4}" y2="${y + 4}" stroke="${c}" stroke-width="1.5"/>`);
+  o.push(lt(56, y, 'Whiskers: furthest cells within 1.5 × the 25th–75th percentile range beyond the box'));
+  y += 24;
+  o.push(`<circle cx="31" cy="${y}" r="4.5" fill="${RK.accent}" stroke="#fff" stroke-width="1.5"/>`);
+  o.push(lt(56, y, 'Population-weighted city average (the value in the table view)'));
+  y += 24;
+  const column = {
+    extra: 'Extra distance: the population-weighted average of the extra metres ridden with no dismount, ' +
+      'counted only where a destination is reached both ways (the "Extra riding distance without dismount" measure). ',
+    ride: 'No dismount: the population-weighted average distance with no dismount (the circle on the blue box). ',
+    safe: 'Dismount allowed: the population-weighted average distance with dismount allowed (the circle on the amber box). ',
+    both: 'Combined: the mean of the two population-weighted average distances (the two circles). ',
+  }[rk.sort] || '';
+  const note = column +
+    'Each box and circle counts only the cells that reach a destination on its own network, and fewer cells reach ' +
+    'one with no dismount, so the two boxes can sit closer together than the extra distance ridden suggests. ' +
+    'Every grid cell counts once in a box, whatever its population; the circle weights cells by their residents.';
+  for (const line of rkWrap(note, 150)) { o.push(t(16, y, line, `font-size="11" fill="${RK.muted}"`)); y += 15; }
+  if (missing.length) {
+    y += 4;
+    for (const line of rkWrap(`Not available for both networks: ${missing.join(', ')}`, 150)) {
+      o.push(t(16, y, line, `font-size="11" fill="${RK.muted}"`)); y += 15;
+    }
+  }
+  for (const n of notes) {
+    y += 4;
+    for (const line of rkWrap(n, 150)) { o.push(t(16, y, line, `font-size="11" fill="${RK.muted}"`)); y += 15; }
+  }
+  y += 6;
+  o.push(t(16, y, `Source: GHSCI cycling indicators, Round 2C validation · ${cmpToday()}`,
+    `font-size="10.5" fill="#888"`));
+  const H = y + 14;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ` +
+    `font-family="${RK.font}" role="img" aria-label="${cmpEsc(title + ' · ' + sub)}">` +
+    `<rect width="${W}" height="${H}" fill="#fff"/>${o.join('')}</svg>`;
+}
 function renderRanking() {
   rkFix(null);
   $('rkMeasure').value = rk.measure;
@@ -5166,6 +5357,9 @@ function renderRanking() {
   $('rkVariant').value = rk.variant;
   $('rkNetwork').value = rk.net;
   $('rkNetwork').disabled = rk.measure === 'extra';
+  // the filter row's flex display would override the hidden attribute
+  $('rkSortWrap').style.display = rkIsPair() ? '' : 'none';
+  $('rkSort').value = rk.sort;
   for (const o of $('rkMeasure').options)
     o.disabled = !rkAvailable({ measure: o.value, concept: rk.concept });
   for (const o of $('rkConcept').options)
@@ -5177,14 +5371,14 @@ function renderRanking() {
   const data = rankingData();
   rkCurrent = data;
   $('rkChart').innerHTML = data.have.length
-    ? rankingSVG(data)
+    ? (data.pair ? rankingPairSVG(data) : rankingSVG(data))
     : '<p class="cmp-note">No city has grid results for this selection.</p>';
   $('rkPng').disabled = $('rkSvg').disabled = !data.have.length;
 }
 function rkShowTip(slugKey, cx, cy) {
   const h = rkCurrent && rkCurrent.have.find(r => r.slug === slugKey);
   if (!h) { rkHideTip(); return; }
-  showTip(rkTipLines(h), cx, cy);
+  showTip(rkCurrent.pair ? rkPairTipLines(h) : rkTipLines(h), cx, cy);
 }
 // one tooltip for every comparison chart: the value leads, the name follows
 // A line may instead be a table, { caption, head: [...], rows: [[...]] }; cells are set
@@ -5221,7 +5415,10 @@ function showTip(lines, cx, cy) {
   tip.style.top = `${Math.max(8, Math.min(cy + 14, innerHeight - r.height - 8))}px`;
 }
 function rkHideTip() { $('rkTip').style.display = 'none'; }
-function rkDownload(kind) { svgDownload('rkChart', `cycling_ranking_${rkColumn()}`, kind); }
+function rkDownload(kind) {
+  const by = rkIsPair() && rk.sort !== 'extra' ? `_by_${rk.sort}` : '';
+  svgDownload('rkChart', `cycling_ranking_${rkColumn()}${by}`, kind);
+}
 // save the SVG chart in a container as SVG, or as a PNG drawn at twice its size
 function svgDownload(containerId, name, kind) {
   const svg = $(containerId).querySelector('svg');
@@ -5742,14 +5939,15 @@ function cmpInitFromMap() {
   const std = STANDARD_CONCEPTS.includes(con);
   // The table opens on the headline comparison: access to all destinations combined
   // (strict) within 2,000 and 5,000 m, low stress (LTS 1–2) without and with dismount,
-  // strictest first. The ranking and city-contrast views follow the map's selection.
+  // strictest first. The ranking and city-contrast views follow the map's selection,
+  // except that the ranking opens on the without vs with dismount pair.
   cmpFilter.types = new Set(['access']);
   cmpFilter.inds = new Set([CMP_CONCEPTS.all.strict]);
   cmpFilter.dists = new Set([2000, 5000]);
   cmpFilter.nets = new Set(['ride_', 'safe_']);
   cmpFilter.custom = false;
   Object.assign(rk, { measure: mode === 'dmgap' ? 'extra' : 'avg',
-                      concept: std ? con : 'food', variant: vari, net });
+                      concept: std ? con : 'food', variant: vari, net: RK_PAIR });
   Object.assign(ct, { city: slug, type: mode === 'avg' ? 'avg' : mode === 'dmgap' ? 'dmgap' : 'access',
                       concept: std ? con : 'food', variant: vari, net });
 }
@@ -5799,7 +5997,9 @@ class CompareControl {
   onRemove() { this._el.remove(); }
 }
 fillSelect($('rkConcept'), STANDARD_CONCEPTS.map(k => [k, CMP_CONCEPTS[k].label]));
-fillSelect($('rkNetwork'), CMP_NETS.map(n => [n, NETWORKS[n].label]));
+fillSelect($('rkNetwork'), [[RK_PAIR, CMP_DMGAP_NET], ...CMP_NETS.map(n => [n, NETWORKS[n].label])]);
+fillSelect($('rkSort'), Object.entries(RK_SORTS).map(([k, s]) => [k, s.label]));
+$('rkSort').onchange = e => { rk.sort = e.target.value; renderRanking(); };
 $('cmpClose').onclick = closeCompare;
 $('compareModal').onclick = e => { if (e.target === $('compareModal')) closeCompare(); };
 document.addEventListener('keydown', e => {
